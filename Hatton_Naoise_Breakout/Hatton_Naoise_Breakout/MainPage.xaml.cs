@@ -9,10 +9,18 @@ namespace Hatton_Naoise_Breakout
         private IDispatcherTimer? _gameTimer;
         private int _paddleSpeed = 10;
         private int _ballSpeed = 10;
-        private int _ballDx;
-        private int _ballDy;
+        private double _ballDx;
+        private double _ballDy;
 
-        private double UpperBallBound => GameArea.Height - Ball.Width;
+        private double UpperBallBound => GameArea.Height - Ball.Height;
+
+        //The maximum angle the ball can be when it leaves the paddle (60 degrees)
+        private const double MaxBounceAngle = Math.PI / 3;
+
+        //Ball and Paddle hitboxes
+        private Rect BallBounds => new(Ball.TranslationX, Ball.TranslationY, Ball.Width, Ball.Height);
+        private Rect PaddleBounds => new(Paddle.TranslationX, Paddle.TranslationY, Paddle.Width, Paddle.Height);
+        private readonly List<Brick> _bricks = new();
 
 
 
@@ -21,10 +29,15 @@ namespace Hatton_Naoise_Breakout
         public MainPage()
         {
             InitializeComponent();
+            InitializeGameTimer();
+            Loaded += OnPageLoaded;          
+        }
+
+        //Begins the timer that updates the games current logic every tick
+        private void InitializeGameTimer() {
             _gameTimer = Dispatcher.CreateTimer();
             _gameTimer.Interval = TimeSpan.FromMilliseconds(16);
             _gameTimer.Tick += OnGameTimerTick;
-            Loaded += OnPageLoaded;          
         }
 
        
@@ -36,9 +49,9 @@ namespace Hatton_Naoise_Breakout
 
         private void OnGameTimerTick(object? sender, EventArgs e)
         {
-            HandleCollisions();
             MovePaddle();
             MoveBall();
+            HandleCollisions();
             if (!_gamePlaying) {
                 _gameTimer?.Stop();
             }
@@ -66,6 +79,7 @@ namespace Hatton_Naoise_Breakout
             StopPaddle();
         }
 
+        //Restricts the paddle in the game area and moves it along the x axis positivley or negatively depending on _paddleDirection
         private void MovePaddle() {
             double desiredPosition = Paddle.TranslationX + _paddleDirection * _paddleSpeed;
             double actualPosition = Math.Clamp(desiredPosition, 0, GameArea.Width - Paddle.Width);
@@ -76,36 +90,153 @@ namespace Hatton_Naoise_Breakout
             _paddleDirection = 0;
         }
 
-        private async void StartGame() { 
+        private async void StartGame() {
+            await ResetPaddle();
+            await ResetBall();
+            SpawnBricks();
             _gamePlaying = true;
             _gameTimer?.Start();
-            await Paddle.TranslateToAsync(GameArea.Width / 2 - Paddle.Width / 2, GameArea.Height - Paddle.Height, 0);
-            //-1 to ensure that the ball moves from it's start position and doesn't reverse as soon as the game loads.
-            await Ball.TranslateToAsync(GameArea.Width / 2 - Ball.Width / 2, GameArea.Height - Paddle.Height - Ball.Width-1, 0);
-            _ballDy = -1;
+            
         }
 
-        private void MoveBall() { 
-            double desiredYPosition = Ball.TranslationY + _ballDy * _ballSpeed;
-            double yClamp = Math.Clamp(desiredYPosition, 0, UpperBallBound);
-            Ball.TranslationY = yClamp;
+        private async Task ResetPaddle() {
+            await Paddle.TranslateToAsync(GameArea.Width / 2 - Paddle.Width / 2, GameArea.Height - Paddle.Height, 0);
         }
+
+        private async Task ResetBall() {
+            //Ball.width-1 to ensure that the ball moves from it's start position and doesn't reverse as soon as the game loads.
+            await Ball.TranslateToAsync(GameArea.Width / 2 - Ball.Width / 2, GameArea.Height - Paddle.Height - Ball.Width - 1, 0);
+            LaunchBall();
+        }
+
+        //Getting a number from -0.5 to 0.5 to account for left or right movement then multiplying that number by the MaxBounceAngle to get a random angle from 30 to -30 degrees
+        private void LaunchBall() {
+            double angle = (Random.Shared.NextDouble() - 0.5) * (MaxBounceAngle);
+            GetBallAngle(angle);
+        }
+        //Assigning the direction the ball is moving on the x and y axis
+        private void GetBallAngle(double angle) {
+            _ballDx = _ballSpeed * Math.Sin(angle);
+            _ballDy = -_ballSpeed * Math.Cos(angle);
+        }
+
+        
+        //Assigning the directions to the translation controls of the ball
+        private void MoveBall() {
+            Ball.TranslationX += _ballDx;
+            Ball.TranslationY += _ballDy;
+        }
+
+     
 
         private void HandleCollisions() {
-            //Checking if ball is hitting ceiling, and if it is swapping its movement direction.
+            HandleWalls();
+            HandleBricks();
+            HandlePaddle();
+        }
+
+
+        private void HandleWalls() {
+            double MaxX = GameArea.Width - Ball.Width;
+            //Checking that the ball has touched the left most wall and reversing its direction
+            if (Ball.TranslationX <= 0) {
+                Ball.TranslationX = 0;
+                _ballDx = Math.Abs(_ballDx);
+                //Checking that the ball has touched the right most wall and reversing its direction
+            } else if (Ball.TranslationX >= MaxX) {
+                Ball.TranslationX = MaxX;
+                _ballDx = -Math.Abs(_ballDx);
+            }
+            //Checking that the ball has touched the ceiling and reversing its direction
             if (Ball.TranslationY <= 0) {
-                _ballDy *= -1;
+                Ball.TranslationY = 0;
+                _ballDy = Math.Abs(_ballDy);
             }
-            //Check to see if the ball has hit the floor.
+            //Checking if the ball has passed the paddle and hit the floor and calling the "Game over/lose life funtion"(unimplemented at the moment)
             if (Ball.TranslationY >= UpperBallBound) {
-                //_gamePlaying = false;
+                OnBallLost();
+                ResetBall();
             }
-            bool atOrBelowPaddle = Ball.TranslationY >= (UpperBallBound - Paddle.Height);
-            bool withinPaddleBounds = Ball.TranslationX >= Paddle.TranslationX && Ball.TranslationX <= (Paddle.TranslationX + Paddle.Width);
-            if (atOrBelowPaddle && withinPaddleBounds) {
-                _ballDy *= -1;
+            
+        }
+
+        private void HandlePaddle() {
+            //Checking if the ball is moving down
+            if (_ballDy <= 0) {
+                return;
+            }
+            //Ensuring the method only runs if ball and paddle are touching
+            if (!BallBounds.IntersectsWith(PaddleBounds)) {
+                return;
+            }
+
+            double ballCentre = Ball.TranslationX + Ball.Width / 2;
+            double paddleCentre = Paddle.TranslationX + Paddle.Width / 2;
+            //Checking to if the ball hit the left, centre or right hand side of the paddle
+            //dividing the difference in position of the ball and paddle centres by the centre of the paddle width puting the hit somewhere in the range from -1(left) to 1(right)
+            double hit = Math.Clamp((ballCentre - paddleCentre) / (Paddle.Width / 2), -1, 1);
+            //Getting an angle from 60 to -60 to move the ball in based on the direction of the hit
+            double angle = hit * MaxBounceAngle;
+
+            GetBallAngle(angle);
+
+            Ball.TranslationY = Paddle.TranslationY - Ball.Height;
+        }
+
+        private void HandleBricks() {
+            Rect ball = BallBounds;
+
+            for (int i = 0; i < _bricks.Count; i++) {
+                Rect brick = _bricks[i].Bounds;
+                //Checks if the ball is touching the current brick in the loop iteration
+                if (!ball.IntersectsWith(brick)) {
+                    continue;
+                }
+                //Checks if the ball hit the top/bottom or either side of the brick and flips the appropirate axis
+                double overlapX = Math.Min(ball.Right, brick.Right) - Math.Max(ball.Left, brick.Left);
+                double overlapY = Math.Min(ball.Bottom, brick.Bottom) - Math.Max(ball.Top, brick.Top);
+
+                if (overlapX < overlapY)
+                {
+                    _ballDx = -_ballDx;
+                }
+                else { 
+                    _ballDy = -_ballDy;
+                }
+                //Removes hit brick from view and list of Brick objects
+                GameArea.Children.Remove(_bricks[i].View);
+                _bricks.RemoveAt(i);
+                break;
+
             }
         }
+
+        private void SpawnBricks() {
+            ClearBricks();
+            int rows = 5, cols = 8;
+            const double gap = 4, brickHeight = 20, topOffset = 40;
+            double brickWidth = (GameArea.Width - gap * (cols + 1)) / cols;
+            Color[] rowColors = { Colors.Aqua, Colors.Red, Colors.Orange, Colors.Green, Colors.Purple };
+
+            for (int r = 0; r < rows; r++) {
+
+                for (int c = 0; c < cols; c++) {
+                    Rect bounds = new Rect(gap + c *(brickWidth + gap), topOffset + r * (brickHeight + gap), brickWidth, brickHeight);
+                    BoxView view = new BoxView { Color = rowColors[r], CornerRadius = 3 };
+                    AbsoluteLayout.SetLayoutBounds(view, bounds);
+                    GameArea.Children.Add(view);
+                    _bricks.Add(new Brick { View = view, Bounds = bounds });
+                }
+            }
+        }
+        private void ClearBricks() {
+            foreach (Brick b in _bricks) {
+                GameArea.Children.Remove(b.View);
+            }
+            _bricks.Clear();
+        }
+
+        private void OnBallLost() { }
         
     }
 }
