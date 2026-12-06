@@ -4,54 +4,54 @@
              x:Class="Hatton_Naoise_Breakout.MainPage"
              Title="Breakout"
              BackgroundColor="#1E1E2E">
-    
-        
-        <!-- Game Area -->
-        <Grid RowDefinitions="Auto,*,Auto"
+
+
+    <!-- Game Area -->
+    <Grid RowDefinitions="Auto,*,Auto"
         Padding="10"
         RowSpacing="10">
 
-            <!-- Header: score, high score, time left -->
-            <Grid Grid.Row="0" ColumnDefinitions="*,*,*,*">
-                <Label x:Name="ScoreLabel"
+        <!-- Header: score, high score, time left -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,*,*,*">
+            <Label x:Name="ScoreLabel"
                  Grid.Column="0"
                  Text="Score: 0" />
 
-                <Label x:Name="HighScoreLabel"
+            <Label x:Name="HighScoreLabel"
                  Grid.Column="1"
                  Text="Best: 0" />
 
-                <Label x:Name="TimeLabel"
+            <Label x:Name="TimeLabel"
                  Grid.Column="2"
                  Text="Time: 60" />
 
-                <Label x:Name="LivesLabel"
+            <Label x:Name="LivesLabel"
                  Grid.Column="3"
                  Text="Lives: 5"/>
 
         </Grid>
 
-            <!-- Play area. Bricks will be added here from C#. -->
+        <!-- Play area. Bricks will be added here from C#. -->
 
-            <AbsoluteLayout x:Name="GameArea"
+        <AbsoluteLayout x:Name="GameArea"
                       Grid.Row="1"
                       BackgroundColor="Black"
                       IsClippedToBounds="True">
 
-                <BoxView x:Name="Paddle"
+            <BoxView x:Name="Paddle"
                    Color="White"
                    CornerRadius="4"
                    AbsoluteLayout.LayoutBounds="0,0,100,15"
                    AbsoluteLayout.LayoutFlags="PositionProportional"
                    ZIndex="1"/>
 
-                <BoxView x:Name="Ball"
+            <BoxView x:Name="Ball"
                    Color="Yellow"
                    CornerRadius="8"
                    AbsoluteLayout.LayoutBounds="0,0,16,16"
                    ZIndex="2" />
 
-                <Label x:Name="GameOverLabel"
+            <Label x:Name="GameOverLabel"
                  IsVisible="False"
                  Opacity="0"
                  ZIndex="10"
@@ -61,25 +61,31 @@
                  HorizontalTextAlignment="Center"
                  AbsoluteLayout.LayoutFlags="PositionProportional"
                  AbsoluteLayout.LayoutBounds="0.5,0.5,AutoSize,AutoSize" />
-            </AbsoluteLayout>
+        </AbsoluteLayout>
 
 
-            <!-- Controls -->
-            <HorizontalStackLayout Grid.Row="2"
-                             HorizontalOptions="Center"
-                             Spacing="20">
-                <Button x:Name="LeftButton"
-                  Text="◀"
-                  Pressed="LeftButton_Pressed"
-                   Released="LeftButton_Released"/>
+        <!-- Controls -->
+        <Grid Grid.Row="2"
+                ColumnDefinitions="*,*"
+                ColumnSpacing="10">
 
-                <Button x:Name="RightButton"
-                  Text="▶"
-                  Pressed="RightButton_Pressed"
-                  Released="RightButton_Released"/>
-            </HorizontalStackLayout>
+            <Button x:Name="LeftButton"
+            Grid.Column="0"
+            Text="◀"
+            HorizontalOptions="Fill"
+            Pressed="LeftButton_Pressed"
+            Released="LeftButton_Released"/>
+
+            <Button x:Name="RightButton"
+            Grid.Column="1"
+            Text="▶"
+            HorizontalOptions="Fill"
+            Pressed="RightButton_Pressed"
+            Released="RightButton_Released"/>
+
         </Grid>
+    </Grid>
 
-    
+
 
 </ContentPage>

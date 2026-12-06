@@ -7,6 +7,7 @@ namespace Hatton_Naoise_Breakout
         private int _paddleDirection = 0;
         private bool _gamePlaying;
         private IDispatcherTimer? _gameTimer;
+        private IDispatcherTimer? _gameClock;
         private int _paddleSpeed = 10;
         private int _ballSpeed = 10;
         private double _ballDx;
@@ -15,6 +16,7 @@ namespace Hatton_Naoise_Breakout
         private int _score;
         private int _highScore = 0;
         private int _lives = 5;
+        private int _timeLeft = 60;
         private readonly PreferencesSettingsSaveLoader PreferencesSaver;
 
         //The maximum angle the ball can be when it leaves the paddle (60 degrees)
@@ -32,7 +34,7 @@ namespace Hatton_Naoise_Breakout
         public MainPage()
         {
             InitializeComponent();
-            InitializeGameTimer();
+            InitializeGameTimers();
             Loaded += OnPageLoaded;
             PreferencesSaver = new PreferencesSettingsSaveLoader();
         }
@@ -46,10 +48,14 @@ namespace Hatton_Naoise_Breakout
      
 
         //Begins the timer that updates the games current logic every tick
-        private void InitializeGameTimer() {
+        private void InitializeGameTimers() {
             _gameTimer = Dispatcher.CreateTimer();
             _gameTimer.Interval = TimeSpan.FromMilliseconds(16);
             _gameTimer.Tick += OnGameTimerTick;
+            
+            _gameClock = Dispatcher.CreateTimer();
+            _gameClock.Interval = TimeSpan.FromSeconds(1);
+            _gameClock.Tick += OnGameClockTick;
         }
 
        
@@ -67,6 +73,7 @@ namespace Hatton_Naoise_Breakout
             HandleCollisions();
             if (!_gamePlaying) {
                 _gameTimer?.Stop();
+                _gameClock?.Stop();
             }
 
         }
@@ -111,6 +118,7 @@ namespace Hatton_Naoise_Breakout
             SpawnBricks();
             _gamePlaying = true;
             _gameTimer?.Start();
+            _gameClock?.Start();
             
         }
 
@@ -271,6 +279,14 @@ namespace Hatton_Naoise_Breakout
             if (_score > _highScore) {
                 _highScore = _score;
                 HighScoreLabel.Text = $"Best: {_highScore}";
+            }
+        }
+
+        private void OnGameClockTick(Object? sender, EventArgs e) {
+            _timeLeft--;
+            TimeLabel.Text = $"Time: {_timeLeft}";
+            if (_timeLeft <= 0) {
+                StopGame();
             }
         }
 
