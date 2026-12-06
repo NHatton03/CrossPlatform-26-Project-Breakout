@@ -11,8 +11,10 @@ namespace Hatton_Naoise_Breakout
         private int _ballSpeed = 10;
         private double _ballDx;
         private double _ballDy;
-
         private double UpperBallBound => GameArea.Height - Ball.Height;
+        private int _score;
+        private int _highScore = 0;
+        private readonly PreferencesSettingsSaveLoader PreferencesSaver;
 
         //The maximum angle the ball can be when it leaves the paddle (60 degrees)
         private const double MaxBounceAngle = Math.PI / 3;
@@ -30,8 +32,11 @@ namespace Hatton_Naoise_Breakout
         {
             InitializeComponent();
             InitializeGameTimer();
-            Loaded += OnPageLoaded;          
+            Loaded += OnPageLoaded;
+            PreferencesSaver = new PreferencesSettingsSaveLoader();
         }
+
+     
 
         //Begins the timer that updates the games current logic every tick
         private void InitializeGameTimer() {
@@ -47,11 +52,13 @@ namespace Hatton_Naoise_Breakout
             StartGame();
         }
 
+ 
         private void OnGameTimerTick(object? sender, EventArgs e)
         {
             MovePaddle();
             MoveBall();
             HandleCollisions();
+            //GameArea.SizeChanged += Window_SizeChanged;
             if (!_gamePlaying) {
                 _gameTimer?.Stop();
             }
@@ -91,21 +98,27 @@ namespace Hatton_Naoise_Breakout
         }
 
         private async void StartGame() {
-            await ResetPaddle();
-            await ResetBall();
+            _highScore = PreferencesSaver.LoadHighScore();
+            HighScoreLabel.Text = $"Best: {_highScore}";
+            ResetPaddle();
+            ResetBall();
             SpawnBricks();
             _gamePlaying = true;
             _gameTimer?.Start();
             
         }
 
-        private async Task ResetPaddle() {
-            await Paddle.TranslateToAsync(GameArea.Width / 2 - Paddle.Width / 2, GameArea.Height - Paddle.Height, 0);
+        private void ResetPaddle() {
+            //await Paddle.TranslateToAsync(GameArea.Width / 2 - Paddle.Width / 2, GameArea.Height - Paddle.Height, 0);
+            Paddle.TranslationX = GameArea.Width / 2 - Paddle.Width / 2;
+            Paddle.TranslationY = GameArea.Height - Paddle.Height;
         }
 
-        private async Task ResetBall() {
+        private void ResetBall() {
             //Ball.width-1 to ensure that the ball moves from it's start position and doesn't reverse as soon as the game loads.
-            await Ball.TranslateToAsync(GameArea.Width / 2 - Ball.Width / 2, GameArea.Height - Paddle.Height - Ball.Width - 1, 0);
+            //await Ball.TranslateToAsync(GameArea.Width / 2 - Ball.Width / 2, GameArea.Height - Paddle.Height - Ball.Width - 1, 0);
+            Ball.TranslationX = GameArea.Width / 2 - Ball.Width / 2;
+            Ball.TranslationY = GameArea.Height - Paddle.Height - (Ball.Height - 1);
             LaunchBall();
         }
 
@@ -206,6 +219,7 @@ namespace Hatton_Naoise_Breakout
                 //Removes hit brick from view and list of Brick objects
                 GameArea.Children.Remove(_bricks[i].View);
                 _bricks.RemoveAt(i);
+                OnBrickDestroyed();
                 break;
 
             }
@@ -237,6 +251,20 @@ namespace Hatton_Naoise_Breakout
         }
 
         private void OnBallLost() { }
+
+        private void OnBrickDestroyed() {
+            _score++;
+            ScoreLabel.Text = $"Score: {_score}";
+            if (_score > _highScore) {
+                _highScore = _score;
+                HighScoreLabel.Text = $"Best: {_highScore}";
+                PreferencesSaver.SaveHighScore(_highScore);
+            }
+        }
+
+        private void OnGameEnded() { 
+            
+        }
         
     }
 }
