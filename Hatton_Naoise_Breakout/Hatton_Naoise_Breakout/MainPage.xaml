@@ -12,7 +12,7 @@
         RowSpacing="10">
 
             <!-- Header: score, high score, time left -->
-            <Grid Grid.Row="0" ColumnDefinitions="*,*,*">
+            <Grid Grid.Row="0" ColumnDefinitions="*,*,*,*">
                 <Label x:Name="ScoreLabel"
                  Grid.Column="0"
                  Text="Score: 0" />
@@ -25,7 +25,11 @@
                  Grid.Column="2"
                  Text="Time: 60" />
 
-            </Grid>
+                <Label x:Name="LivesLabel"
+                 Grid.Column="3"
+                 Text="Lives: 5"/>
+
+        </Grid>
 
             <!-- Play area. Bricks will be added here from C#. -->
 

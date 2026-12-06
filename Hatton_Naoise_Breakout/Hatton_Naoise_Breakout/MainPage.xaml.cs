@@ -14,6 +14,7 @@ namespace Hatton_Naoise_Breakout
         private double UpperBallBound => GameArea.Height - Ball.Height;
         private int _score;
         private int _highScore = 0;
+        private int _lives = 5;
         private readonly PreferencesSettingsSaveLoader PreferencesSaver;
 
         //The maximum angle the ball can be when it leaves the paddle (60 degrees)
@@ -36,6 +37,12 @@ namespace Hatton_Naoise_Breakout
             PreferencesSaver = new PreferencesSettingsSaveLoader();
         }
 
+        protected override void OnDisappearing()
+        {
+            base.OnDisappearing();
+
+            StopGame();
+        }
      
 
         //Begins the timer that updates the games current logic every tick
@@ -58,7 +65,6 @@ namespace Hatton_Naoise_Breakout
             MovePaddle();
             MoveBall();
             HandleCollisions();
-            //GameArea.SizeChanged += Window_SizeChanged;
             if (!_gamePlaying) {
                 _gameTimer?.Stop();
             }
@@ -211,10 +217,10 @@ namespace Hatton_Naoise_Breakout
 
                 if (overlapX < overlapY)
                 {
-                    _ballDx = -_ballDx;
+                    _ballDx *= -1;
                 }
                 else { 
-                    _ballDy = -_ballDy;
+                    _ballDy *= -1;
                 }
                 //Removes hit brick from view and list of Brick objects
                 GameArea.Children.Remove(_bricks[i].View);
@@ -250,7 +256,14 @@ namespace Hatton_Naoise_Breakout
             _bricks.Clear();
         }
 
-        private void OnBallLost() { }
+        private void OnBallLost() {
+            _lives--;
+            LivesLabel.Text = $"Lives: {_lives}";
+            if (_lives <= 0) {
+                LivesLabel.Text = "Lives: 0";
+                StopGame();
+            }
+        }
 
         private void OnBrickDestroyed() {
             _score++;
@@ -258,12 +271,12 @@ namespace Hatton_Naoise_Breakout
             if (_score > _highScore) {
                 _highScore = _score;
                 HighScoreLabel.Text = $"Best: {_highScore}";
-                PreferencesSaver.SaveHighScore(_highScore);
             }
         }
 
-        private void OnGameEnded() { 
-            
+        private void StopGame() {
+            PreferencesSaver.SaveHighScore(_highScore);
+            _gamePlaying = false;
         }
         
     }
