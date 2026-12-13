@@ -26,6 +26,7 @@ namespace Hatton_Naoise_Breakout
         private Rect BallBounds => new(Ball.TranslationX, Ball.TranslationY, Ball.Width, Ball.Height);
         private Rect PaddleBounds => new(Paddle.TranslationX, Paddle.TranslationY, Paddle.Width, Paddle.Height);
         private readonly List<Brick> _bricks = new();
+        private BrickSpawner BrickSpawner;
 
 
 
@@ -37,6 +38,7 @@ namespace Hatton_Naoise_Breakout
             InitializeGameTimers();
             Loaded += OnPageLoaded;
             PreferencesSaver = new PreferencesSettingsSaveLoader();
+            BrickSpawner = new BrickSpawner(GameArea, _bricks);
         }
 
         protected override void OnDisappearing()
@@ -115,7 +117,7 @@ namespace Hatton_Naoise_Breakout
             HighScoreLabel.Text = $"Best: {_highScore}";
             ResetPaddle();
             ResetBall();
-            SpawnBricks();
+            BrickSpawner.SpawnBricks();
             _gamePlaying = true;
             _gameTimer?.Start();
             _gameClock?.Start();
@@ -239,30 +241,6 @@ namespace Hatton_Naoise_Breakout
             }
         }
 
-        private void SpawnBricks() {
-            ClearBricks();
-            int rows = 5, cols = 8;
-            const double gap = 4, brickHeight = 20, topOffset = 40;
-            double brickWidth = (GameArea.Width - gap * (cols + 1)) / cols;
-            Color[] rowColors = { Colors.Aqua, Colors.Red, Colors.Orange, Colors.Green, Colors.Purple };
-
-            for (int r = 0; r < rows; r++) {
-
-                for (int c = 0; c < cols; c++) {
-                    Rect bounds = new Rect(gap + c *(brickWidth + gap), topOffset + r * (brickHeight + gap), brickWidth, brickHeight);
-                    BoxView view = new BoxView { Color = rowColors[r], CornerRadius = 3 };
-                    AbsoluteLayout.SetLayoutBounds(view, bounds);
-                    GameArea.Children.Add(view);
-                    _bricks.Add(new Brick { View = view, Bounds = bounds });
-                }
-            }
-        }
-        private void ClearBricks() {
-            foreach (Brick b in _bricks) {
-                GameArea.Children.Remove(b.View);
-            }
-            _bricks.Clear();
-        }
 
         private void OnBallLost() {
             _lives--;
