@@ -1,4 +1,5 @@
-﻿using System.Runtime.CompilerServices;
+﻿using Microsoft.Maui.Layouts;
+using System.Runtime.CompilerServices;
 
 namespace Hatton_Naoise_Breakout
 {
@@ -190,7 +191,7 @@ namespace Hatton_Naoise_Breakout
             
         }
 
-        private void HandlePaddle() {
+        private async Task HandlePaddle() {
             //Checking if the ball is moving down
             if (_ballDy <= 0) {
                 return;
@@ -207,10 +208,11 @@ namespace Hatton_Naoise_Breakout
             double hit = Math.Clamp((ballCentre - paddleCentre) / (Paddle.Width / 2), -1, 1);
             //Getting an angle from 60 to -60 to move the ball in based on the direction of the hit
             double angle = hit * MaxBounceAngle;
-
+            
             GetBallAngle(angle);
-
+            
             Ball.TranslationY = Paddle.TranslationY - Ball.Height;
+            await ShowPaddleImpactAsync();
         }
 
         private void HandleBricks() {
@@ -288,6 +290,37 @@ namespace Hatton_Naoise_Breakout
             ResetBall();
             ResetPaddle();
         }
+
         
+        private async Task ShowPaddleImpactAsync()
+        {
+            //Creating a new visual clone of the paddle to show the impact
+            BoxView impact = new BoxView
+            {
+                Color = Paddle.Color,
+                CornerRadius = 4,
+                Opacity = 0.9,
+                InputTransparent = true,
+                ZIndex = 5
+            };
+
+            AbsoluteLayout.SetLayoutBounds(
+                impact,
+                PaddleBounds);
+
+
+            GameArea.Add(impact);
+
+            // Animating the impact
+            await Task.WhenAll(
+                impact.ScaleXToAsync(1.1, 300, Easing.CubicOut),
+                impact.ScaleYToAsync(1.3, 300, Easing.CubicOut),
+                impact.FadeToAsync(0, 400, Easing.CubicOut)
+            );
+
+            // Removing the temporary rectangle
+            GameArea.Remove(impact);
+        }
+
     }
 }
