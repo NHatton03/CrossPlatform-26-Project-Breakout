@@ -27,7 +27,8 @@ namespace Hatton_Naoise_Breakout
         private Rect PaddleBounds => new(Paddle.TranslationX, Paddle.TranslationY, Paddle.Width, Paddle.Height);
         private readonly List<Brick> _bricks = new();
         private BrickSpawner BrickSpawner;
-
+        int level = 1;
+        DifficultySetting difficulty = DifficultySetting.EASY;
 
 
 
@@ -117,7 +118,7 @@ namespace Hatton_Naoise_Breakout
             HighScoreLabel.Text = $"Best: {_highScore}";
             ResetPaddle();
             ResetBall();
-            BrickSpawner.SpawnBricks();
+            BrickSpawner.SpawnBricks(level, difficulty);
             _gamePlaying = true;
             _gameTimer?.Start();
             _gameClock?.Start();
@@ -258,6 +259,10 @@ namespace Hatton_Naoise_Breakout
                 _highScore = _score;
                 HighScoreLabel.Text = $"Best: {_highScore}";
             }
+            //Checking that the current brick destroyed was the last brick
+            if (_bricks.Count == 0) {
+                LevelUp();
+            }
         }
 
         private void OnGameClockTick(Object? sender, EventArgs e) {
@@ -271,6 +276,17 @@ namespace Hatton_Naoise_Breakout
         private void StopGame() {
             PreferencesSaver.SaveHighScore(_highScore);
             _gamePlaying = false;
+        }
+
+        private void LevelUp() {
+            if (level >= 5) {
+                StopGame();
+                return;
+            }
+            level++;
+            BrickSpawner.SpawnBricks(level, difficulty);
+            ResetBall();
+            ResetPaddle();
         }
         
     }

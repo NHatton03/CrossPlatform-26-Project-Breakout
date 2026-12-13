@@ -7,10 +7,19 @@ namespace Hatton_Naoise_Breakout
     internal class BrickSpawner(AbsoluteLayout gameArea, List<Brick> bricks)
     {
 
-        public void SpawnBricks()
+        //Map of key value pairing with difficulty settings and numbers
+        private readonly Dictionary<DifficultySetting, int> difficultyMapping = new Dictionary<DifficultySetting, int>
+        {
+            [DifficultySetting.EASY] = 4,
+            [DifficultySetting.NORMAL] = 8,
+            [DifficultySetting.HARD] = 12
+        };
+        
+        
+        public void SpawnBricks(int level, DifficultySetting difficulty)
         {
             ClearBricks();
-            int rows = 5, cols = 8;
+            int rows = level, cols = difficultyMapping[difficulty];
             const double gap = 4, brickHeight = 20, topOffset = 40;
             double brickWidth = (gameArea.Width - gap * (cols + 1)) / cols;
             Color[] rowColors = { Colors.Aqua, Colors.Red, Colors.Orange, Colors.Green, Colors.Purple };
