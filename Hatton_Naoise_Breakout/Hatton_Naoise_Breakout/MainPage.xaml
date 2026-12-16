@@ -15,19 +15,23 @@
         <Grid Grid.Row="0" ColumnDefinitions="*,*,*,*">
             <Label x:Name="ScoreLabel"
                  Grid.Column="0"
-                 Text="Score: 0" />
+                 Text="Score: 0" 
+                 TextColor="White"/>
 
             <Label x:Name="HighScoreLabel"
                  Grid.Column="1"
-                 Text="Best: 0" />
+                 Text="Best: 0"
+                 TextColor="White"/>
 
             <Label x:Name="TimeLabel"
                  Grid.Column="2"
-                 Text="Time: 60" />
+                 Text="Time: 60" 
+                 TextColor="White"/>
 
             <Label x:Name="LivesLabel"
                  Grid.Column="3"
-                 Text="Lives: 5"/>
+                 Text="Lives: 5"
+                 TextColor="White"/>
 
         </Grid>
 
@@ -36,13 +40,22 @@
         <AbsoluteLayout x:Name="GameArea"
                       Grid.Row="1"
                       BackgroundColor="Black"
-                      IsClippedToBounds="True">
+                      IsClippedToBounds="True"
+                      HeightRequest="400">
+
+            <Image Source="background_one.jpg"
+                   Aspect="AspectFill"
+                   AbsoluteLayout.LayoutBounds="0,0,1,1"
+                   AbsoluteLayout.LayoutFlags="All"
+                   ZIndex="0"/>
 
             <BoxView x:Name="Paddle"
                    Color="White"
                    CornerRadius="4"
+                   WidthRequest="100"
+                   HeightRequest="15"  
                    AbsoluteLayout.LayoutBounds="0,0,100,15"
-                   AbsoluteLayout.LayoutFlags="PositionProportional"
+                   AbsoluteLayout.LayoutFlags="None"
                    ZIndex="1"/>
 
             <BoxView x:Name="Ball"

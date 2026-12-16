@@ -6,6 +6,8 @@ namespace Hatton_Naoise_Breakout
     public partial class MainPage : ContentPage
     {
         private int _paddleDirection = 0;
+        private int _paddleWidth = 100;
+        private int _paddleHeight = 15;
         private bool _gamePlaying;
         private IDispatcherTimer? _gameTimer;
         private IDispatcherTimer? _gameClock;
@@ -25,11 +27,11 @@ namespace Hatton_Naoise_Breakout
 
         //Ball and Paddle hitboxes
         private Rect BallBounds => new(Ball.TranslationX, Ball.TranslationY, Ball.Width, Ball.Height);
-        private Rect PaddleBounds => new(Paddle.TranslationX, Paddle.TranslationY, Paddle.Width, Paddle.Height);
+        private Rect PaddleBounds => AbsoluteLayout.GetLayoutBounds(Paddle);
         private readonly List<Brick> _bricks = new();
         private BrickSpawner BrickSpawner;
         int level = 1;
-        DifficultySetting difficulty = DifficultySetting.EASY;
+        DifficultySetting difficulty = DifficultySetting.HARD;
 
 
 
@@ -38,9 +40,10 @@ namespace Hatton_Naoise_Breakout
         {
             InitializeComponent();
             InitializeGameTimers();
-            Loaded += OnPageLoaded;
+            //Loaded += OnPageLoaded;
             PreferencesSaver = new PreferencesSettingsSaveLoader();
             BrickSpawner = new BrickSpawner(GameArea, _bricks);
+            GameArea.SizeChanged += OnGameAreaSizeChanged;
         }
 
         protected override void OnDisappearing()
@@ -64,8 +67,12 @@ namespace Hatton_Naoise_Breakout
 
        
         //GameArea.Height/Width are not populated on constructor call so assigned this function to be called on Loaded.
-        private void OnPageLoaded(object? sender, EventArgs e) { 
-            Loaded -= OnPageLoaded;
+        private void OnGameAreaSizeChanged(object? sender, EventArgs e) {
+            if (GameArea.Height <= 0 || GameArea.Width <= 0) {
+                return;
+            }
+
+            GameArea.SizeChanged -= OnGameAreaSizeChanged;
             StartGame();
         }
 
@@ -105,9 +112,17 @@ namespace Hatton_Naoise_Breakout
 
         //Restricts the paddle in the game area and moves it along the x axis positivley or negatively depending on _paddleDirection
         private void MovePaddle() {
-            double desiredPosition = Paddle.TranslationX + _paddleDirection * _paddleSpeed;
-            double actualPosition = Math.Clamp(desiredPosition, 0, GameArea.Width - Paddle.Width);
-            Paddle.TranslationX = actualPosition;
+            Rect bounds = AbsoluteLayout.GetLayoutBounds(Paddle);
+            double desiredPosition = bounds.X + _paddleDirection * _paddleSpeed;
+            double actualPosition = Math.Clamp(desiredPosition, 0, GameArea.Width - bounds.Width);
+            AbsoluteLayout.SetLayoutBounds(
+                Paddle,
+                new Rect(
+                    actualPosition,
+                    bounds.Y,
+                    bounds.Width,
+                    bounds.Height)
+                );
         }
 
         private void StopPaddle() {
@@ -127,16 +142,24 @@ namespace Hatton_Naoise_Breakout
         }
 
         private void ResetPaddle() {
-            //await Paddle.TranslateToAsync(GameArea.Width / 2 - Paddle.Width / 2, GameArea.Height - Paddle.Height, 0);
-            Paddle.TranslationX = GameArea.Width / 2 - Paddle.Width / 2;
-            Paddle.TranslationY = GameArea.Height - Paddle.Height;
+            
+            double x = GameArea.Width / 2 - _paddleWidth / 2;
+            double y = GameArea.Height - _paddleHeight - 30;
+
+            AbsoluteLayout.SetLayoutBounds(Paddle,
+                new Rect(
+                    x,
+                    y,
+                    _paddleWidth,
+                    _paddleHeight)
+                );
+
         }
 
         private void ResetBall() {
-            //Ball.width-1 to ensure that the ball moves from it's start position and doesn't reverse as soon as the game loads.
-            //await Ball.TranslateToAsync(GameArea.Width / 2 - Ball.Width / 2, GameArea.Height - Paddle.Height - Ball.Width - 1, 0);
+            //Ball.height+50 to ensure that the ball moves from it's start position and doesn't reverse as soon as the game loads.
             Ball.TranslationX = GameArea.Width / 2 - Ball.Width / 2;
-            Ball.TranslationY = GameArea.Height - Paddle.Height - (Ball.Height - 1);
+            Ball.TranslationY = GameArea.Height - PaddleBounds.Height - (Ball.Height+50);
             LaunchBall();
         }
 
@@ -185,33 +208,37 @@ namespace Hatton_Naoise_Breakout
             }
             //Checking if the ball has passed the paddle and hit the floor and calling the "Game over/lose life funtion"(unimplemented at the moment)
             if (Ball.TranslationY >= UpperBallBound) {
-                OnBallLost();
+                //OnBallLost();
                 ResetBall();
             }
             
         }
 
-        private async Task HandlePaddle() {
+        private async void HandlePaddle() {
             //Checking if the ball is moving down
             if (_ballDy <= 0) {
                 return;
             }
+
+            Rect ball = BallBounds;
+            Rect paddle = PaddleBounds;
             //Ensuring the method only runs if ball and paddle are touching
-            if (!BallBounds.IntersectsWith(PaddleBounds)) {
+            if (!ball.IntersectsWith(paddle)) {
                 return;
             }
 
-            double ballCentre = Ball.TranslationX + Ball.Width / 2;
-            double paddleCentre = Paddle.TranslationX + Paddle.Width / 2;
+            double ballCentre = ball.X + ball.Width / 2;
+            double paddleCentre = paddle.X + paddle.Width / 2;
             //Checking to if the ball hit the left, centre or right hand side of the paddle
             //dividing the difference in position of the ball and paddle centres by the centre of the paddle width puting the hit somewhere in the range from -1(left) to 1(right)
-            double hit = Math.Clamp((ballCentre - paddleCentre) / (Paddle.Width / 2), -1, 1);
+            double hitPos = (ballCentre - paddleCentre) / (paddle.Width / 2);
+            double hit = Math.Clamp(hitPos, -1, 1);
             //Getting an angle from 60 to -60 to move the ball in based on the direction of the hit
             double angle = hit * MaxBounceAngle;
             
             GetBallAngle(angle);
             
-            Ball.TranslationY = Paddle.TranslationY - Ball.Height;
+            Ball.TranslationY = paddle.Y - Ball.Height;
             await ShowPaddleImpactAsync();
         }
 
