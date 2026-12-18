@@ -2,11 +2,37 @@
              xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="Hatton_Naoise_Breakout.MainMenu"
-             Title="MainMenu">
-    <VerticalStackLayout>
-        <Label 
-            Text="Welcome to .NET MAUI!"
-            VerticalOptions="Center" 
-            HorizontalOptions="Center" />
+             Title=""
+             BackgroundColor="Black">
+    <VerticalStackLayout Spacing="24"
+                         VerticalOptions="Center"
+                         HorizontalOptions="Center">
+        
+        <!--Main Logo-->
+        <Image x:Name="Logo"
+               Source="breakout_logo.png"
+               HeightRequest="400"
+               WidthRequest="400"/>
+
+        <Grid Grid.Row="0" ColumnDefinitions="*,*" ColumnSpacing="10">
+            <!--Play Button-->
+            <Button
+                Grid.Row="0"
+                Grid.Column="0"
+            x:Name="Play_Button"
+            Text="Play"
+            WidthRequest="200"
+            Pressed="Play_Button_Pressed"/>
+
+            <!--Settings Button-->
+            <Button
+                Grid.Row="0"
+                Grid.Column="1"
+            x:Name="Settings_Button"
+            Text="Settings"
+            WidthRequest="200"
+            Pressed="Settings_Button_Pressed"/>
+        </Grid>
+
     </VerticalStackLayout>
 </ContentPage>

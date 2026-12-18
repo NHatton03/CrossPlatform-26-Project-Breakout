@@ -393,6 +393,9 @@ namespace Hatton_Naoise_Breakout
             GameArea.Remove(impact);
         }
 
-
+        private async void Menu_Button_Pressed(object sender, EventArgs e)
+        {
+            await Shell.Current.GoToAsync("..");
+        }
     }
 }
