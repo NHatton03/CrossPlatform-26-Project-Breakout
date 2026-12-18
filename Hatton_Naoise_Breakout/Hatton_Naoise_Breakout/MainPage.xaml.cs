@@ -31,7 +31,7 @@ namespace Hatton_Naoise_Breakout
         private readonly List<Brick> _bricks = new();
         private BrickSpawner BrickSpawner;
         int level = 1;
-        DifficultySetting difficulty = DifficultySetting.HARD;
+        DifficultySetting difficulty = DifficultySetting.EASY;
 
 
 
@@ -190,21 +190,24 @@ namespace Hatton_Naoise_Breakout
         }
 
 
-        private void HandleWalls() {
+        private async Task HandleWalls() {
             double MaxX = GameArea.Width - Ball.Width;
             //Checking that the ball has touched the left most wall and reversing its direction
             if (Ball.TranslationX <= 0) {
                 Ball.TranslationX = 0;
                 _ballDx = Math.Abs(_ballDx);
+                await ShowBallImpactAsync();
                 //Checking that the ball has touched the right most wall and reversing its direction
             } else if (Ball.TranslationX >= MaxX) {
                 Ball.TranslationX = MaxX;
                 _ballDx = -Math.Abs(_ballDx);
+                await ShowBallImpactAsync();
             }
             //Checking that the ball has touched the ceiling and reversing its direction
             if (Ball.TranslationY <= 0) {
                 Ball.TranslationY = 0;
                 _ballDy = Math.Abs(_ballDy);
+                await ShowBallImpactAsync();
             }
             //Checking if the ball has passed the paddle and hit the floor and calling the "Game over/lose life funtion"(unimplemented at the moment)
             if (Ball.TranslationY >= UpperBallBound) {
@@ -239,10 +242,14 @@ namespace Hatton_Naoise_Breakout
             GetBallAngle(angle);
             
             Ball.TranslationY = paddle.Y - Ball.Height;
-            await ShowPaddleImpactAsync();
+            await Task.WhenAll(
+                ShowPaddleImpactAsync(),
+                ShowBallImpactAsync()
+                );
+            
         }
 
-        private void HandleBricks() {
+        private async void HandleBricks() {
             Rect ball = BallBounds;
 
             for (int i = 0; i < _bricks.Count; i++) {
@@ -265,6 +272,7 @@ namespace Hatton_Naoise_Breakout
                 //Removes hit brick from view and list of Brick objects
                 GameArea.Children.Remove(_bricks[i].View);
                 _bricks.RemoveAt(i);
+                await ShowBallImpactAsync();
                 OnBrickDestroyed();
                 break;
 
@@ -290,6 +298,7 @@ namespace Hatton_Naoise_Breakout
             }
             //Checking that the current brick destroyed was the last brick
             if (_bricks.Count == 0) {
+                Task.Delay(500);
                 LevelUp();
             }
         }
@@ -313,6 +322,7 @@ namespace Hatton_Naoise_Breakout
                 return;
             }
             level++;
+            _timeLeft += 15;
             BrickSpawner.SpawnBricks(level, difficulty);
             ResetBall();
             ResetPaddle();
@@ -345,9 +355,44 @@ namespace Hatton_Naoise_Breakout
                 impact.FadeToAsync(0, 400, Easing.CubicOut)
             );
 
-            // Removing the temporary rectangle
+            // Removing the temporary boxview
             GameArea.Remove(impact);
         }
+
+
+
+
+
+        private async Task ShowBallImpactAsync()
+        {
+            //Creating a new visual clone of the ball to show the impact
+            BoxView impact = new BoxView
+            {
+                Color = Ball.Color,
+                CornerRadius = 8,
+                Opacity = 0.9,
+                InputTransparent = true,
+                ZIndex = 5
+            };
+
+            AbsoluteLayout.SetLayoutBounds(
+                impact,
+                BallBounds);
+
+
+            GameArea.Add(impact);
+
+            // Animating the impact
+            await Task.WhenAll(
+                impact.ScaleXToAsync(1.05, 300, Easing.CubicOut),
+                impact.ScaleYToAsync(1.05, 300, Easing.CubicOut),
+                impact.FadeToAsync(0, 200, Easing.CubicOut)
+            );
+
+            // Removing the temporary boxview
+            GameArea.Remove(impact);
+        }
+
 
     }
 }
