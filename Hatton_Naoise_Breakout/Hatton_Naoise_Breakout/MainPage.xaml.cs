@@ -52,8 +52,8 @@ namespace Hatton_Naoise_Breakout
 
             StopGame();
         }
-     
 
+        
         //Begins the timer that updates the games current logic every tick
         private void InitializeGameTimers() {
             _gameTimer = Dispatcher.CreateTimer();
@@ -324,6 +324,7 @@ namespace Hatton_Naoise_Breakout
             level++;
             _timeLeft += 15;
             BrickSpawner.SpawnBricks(level, difficulty);
+            LevelLabel.Text = $"Level: {level}";
             ResetBall();
             ResetPaddle();
         }
@@ -396,6 +397,20 @@ namespace Hatton_Naoise_Breakout
         private async void Menu_Button_Pressed(object sender, EventArgs e)
         {
             await Shell.Current.GoToAsync("..");
+        }
+
+        private void Pause_Button_Clicked(object sender, EventArgs e)
+        {
+            _gamePlaying = false;
+            PauseGameLabel.IsVisible = true;
+        }
+
+        private void Play_Button_Clicked(object sender, EventArgs e)
+        {
+            PauseGameLabel.IsVisible = false;
+            _gamePlaying = true;
+            _gameClock?.Start();
+            _gameTimer?.Start();
         }
     }
 }

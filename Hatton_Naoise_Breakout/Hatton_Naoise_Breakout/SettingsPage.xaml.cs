@@ -7,9 +7,9 @@ public partial class SettingsPage : ContentPage
 		InitializeComponent();
 	}
 
-    private void Menu_Button_Pressed(object sender, EventArgs e)
+    private async void Menu_Button_Pressed(object sender, EventArgs e)
     {
-
+        await Shell.Current.GoToAsync("..");
     }
 
     private void Easy_Button_Pressed(object sender, EventArgs e)
