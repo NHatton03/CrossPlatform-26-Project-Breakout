@@ -7,6 +7,7 @@ public partial class MainMenu : ContentPage
 	{
 		InitializeComponent();
         InitializeTimer();
+        
 	}
 
     protected override void OnDisappearing() {
@@ -14,28 +15,32 @@ public partial class MainMenu : ContentPage
         _timer?.Stop();
     }
 
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        _timer?.Start();
+    }
+
     private async void Play_Button_Pressed(object sender, EventArgs e)
     {
         await Shell.Current.GoToAsync(nameof(MainPage));
     }
 
-    private void Settings_Button_Pressed(object sender, EventArgs e)
+    private async void Settings_Button_Pressed(object sender, EventArgs e)
     {
-
+        await Shell.Current.GoToAsync(nameof(SettingsPage));
     }
 
     private void InitializeTimer() {
         _timer = Dispatcher.CreateTimer();
-        _timer.Interval = TimeSpan.FromMilliseconds(16);
+        _timer.Interval = TimeSpan.FromMilliseconds(2000);
         _timer.Tick += OnTimerTick;
-        _timer.Start();
     }
 
     private async void OnTimerTick(object? sender, EventArgs e) {
-       await Task.WhenAll(
-            Logo.RotateToAsync(12, 1000),
-            Logo.RotateToAsync(0, 1000)    
-            );
+        await Logo.RotateToAsync(12, 1000);
+        await Logo.RotateToAsync(0, 1000);    
+            
         
     }
 }

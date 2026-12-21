@@ -31,7 +31,7 @@ namespace Hatton_Naoise_Breakout
         private readonly List<Brick> _bricks = new();
         private BrickSpawner BrickSpawner;
         int level = 1;
-        DifficultySetting difficulty = DifficultySetting.EASY;
+        DifficultySetting difficulty = DifficultySetting.NORMAL;
 
 
 
