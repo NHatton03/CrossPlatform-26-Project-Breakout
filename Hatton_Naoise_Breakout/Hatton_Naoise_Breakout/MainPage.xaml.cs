@@ -66,7 +66,7 @@ namespace Hatton_Naoise_Breakout
         }
 
        
-        //GameArea.Height/Width are not populated on constructor call so assigned this function to be called on Loaded.
+        //GameArea.Height/Width are not populated on constructor call so assigned this function to be called on GameAreaSizeChanged.
         private void OnGameAreaSizeChanged(object? sender, EventArgs e) {
             if (GameArea.Height <= 0 || GameArea.Width <= 0) {
                 return;
@@ -190,7 +190,7 @@ namespace Hatton_Naoise_Breakout
         }
 
 
-        private async Task HandleWalls() {
+        private async void HandleWalls() {
             double MaxX = GameArea.Width - Ball.Width;
             //Checking that the ball has touched the left most wall and reversing its direction
             if (Ball.TranslationX <= 0) {

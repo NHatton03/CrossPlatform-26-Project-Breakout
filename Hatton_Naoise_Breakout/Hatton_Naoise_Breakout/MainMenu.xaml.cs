@@ -13,6 +13,7 @@ public partial class MainMenu : ContentPage
     protected override void OnDisappearing() {
         base.OnDisappearing();
         _timer?.Stop();
+        
     }
 
     protected override void OnAppearing()

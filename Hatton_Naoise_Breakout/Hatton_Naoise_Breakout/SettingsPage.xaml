@@ -3,11 +3,121 @@
             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
             x:Class="Hatton_Naoise_Breakout.SettingsPage"
             Title="">
-    
-    <VerticalStackLayout>
-        <Label 
-            Text="Welcome to .NET MAUI!"
-            VerticalOptions="Center" 
-            HorizontalOptions="Center" />
-    </VerticalStackLayout>
+
+    <ScrollView>
+        <VerticalStackLayout
+            Padding="25,35"
+            Spacing="22">
+
+            <!-- Header -->
+            <Grid ColumnDefinitions="Auto,*">
+                <Button
+                    x:Name="Menu_Button"
+                    Text="Main Menu"
+                    FontSize="26"
+                    TextColor="White"
+                    BackgroundColor="#7657FF"
+                    CornerRadius="14"
+                    WidthRequest="200"
+                    HeightRequest="48"
+                    Pressed="Menu_Button_Pressed"
+                    />
+
+                <VerticalStackLayout
+                    Grid.Column="1"
+                    Margin="15,0"
+                    VerticalOptions="Center">
+                    <Label
+                        Text="GAME SETTINGS"
+                        FontSize="25"
+                        FontAttributes="Bold"
+                        TextColor="White"/>
+
+                    
+                </VerticalStackLayout>
+            </Grid>
+
+            <!-- Difficulty -->
+            <Border
+                BackgroundColor="#1B2035"
+                Stroke="#303853"
+                StrokeThickness="1"
+                Padding="20"
+                StrokeShape="RoundRectangle 18">
+
+                <VerticalStackLayout Spacing="15">
+
+                    <Label
+                        Text="GAME DIFFICULTY"
+                        FontSize="16"
+                        FontAttributes="Bold"
+                        TextColor="White"/>
+
+                    <Grid
+                        ColumnDefinitions="*,*,*"
+                        ColumnSpacing="10">
+
+                        <Button
+                            x:Name="Easy_Button"
+                            Grid.Column="0"
+                            Text="EASY"
+                            BackgroundColor="#263B42"
+                            TextColor="Green"
+                            CornerRadius="12"
+                            Pressed="Easy_Button_Pressed"
+                            />
+
+                        <Button
+                            x:Name="Medium_Button"
+                            Grid.Column="1"
+                            Text="MEDIUM"
+                            BackgroundColor="#263B42"
+                            TextColor="Orange"
+                            CornerRadius="12"
+                            Pressed="Medium_Button_Pressed"
+                            />
+
+                        <Button
+                            x:Name="Hard_Button"
+                            Grid.Column="2"
+                            Text="HARD"
+                            BackgroundColor="#263B42"
+                            TextColor="Red"
+                            CornerRadius="12"
+                            Pressed="Hard_Button_Pressed"
+                            />
+                    </Grid>
+
+
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Custom Paddle -->
+            <Button
+                x:Name="Paddle_Button"
+                Text="＋  Upload Custom Paddle"
+                BackgroundColor="#7657FF"
+                TextColor="White"
+                CornerRadius="12"
+                FontAttributes="Italic"
+                Pressed="Paddle_Button_Pressed"
+            />
+
+            <!-- Save -->
+            <Button
+                x:Name="Save_Button"
+                Text="SAVE SETTINGS"
+                BackgroundColor="#7657FF"
+                TextColor="White"
+                FontSize="16"
+                FontAttributes="Bold" 
+                CornerRadius="15"
+                HeightRequest="55"
+                Pressed="Save_Button_Pressed"
+                />
+
+            
+
+        </VerticalStackLayout>
+    </ScrollView>
 </ContentPage>
