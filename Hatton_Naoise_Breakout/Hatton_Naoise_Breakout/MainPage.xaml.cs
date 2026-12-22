@@ -31,7 +31,7 @@ namespace Hatton_Naoise_Breakout
         private readonly List<Brick> _bricks = new();
         private BrickSpawner BrickSpawner;
         int level = 1;
-        DifficultySetting difficulty = DifficultySetting.NORMAL;
+        DifficultySetting difficulty = DifficultySetting.EASY;
 
 
 
@@ -73,6 +73,8 @@ namespace Hatton_Naoise_Breakout
             }
 
             GameArea.SizeChanged -= OnGameAreaSizeChanged;
+            SetUpLabels();
+            GameArea.SizeChanged += SetUpLabels;
             StartGame();
         }
 
@@ -135,6 +137,9 @@ namespace Hatton_Naoise_Breakout
             ResetPaddle();
             ResetBall();
             BrickSpawner.SpawnBricks(level, difficulty);
+            await LevelLabel.FadeToAsync(1,1000);
+            await Task.Delay(1000);
+            await LevelLabel.FadeToAsync(0, 2000);
             _gamePlaying = true;
             _gameTimer?.Start();
             _gameClock?.Start();
@@ -211,7 +216,7 @@ namespace Hatton_Naoise_Breakout
             }
             //Checking if the ball has passed the paddle and hit the floor and calling the "Game over/lose life funtion"(unimplemented at the moment)
             if (Ball.TranslationY >= UpperBallBound) {
-                //OnBallLost();
+                OnBallLost();
                 ResetBall();
             }
             
@@ -286,6 +291,7 @@ namespace Hatton_Naoise_Breakout
             if (_lives <= 0) {
                 LivesLabel.Text = "Lives: 0";
                 StopGame();
+                GameOver();
             }
         }
 
@@ -308,17 +314,19 @@ namespace Hatton_Naoise_Breakout
             TimeLabel.Text = $"Time: {_timeLeft}";
             if (_timeLeft <= 0) {
                 StopGame();
+                GameOver();
             }
         }
 
-        private void StopGame() {
+        private async void StopGame() {
             PreferencesSaver.SaveHighScore(_highScore);
             _gamePlaying = false;
         }
 
-        private void LevelUp() {
+        private async void LevelUp() {
             if (level >= 5) {
                 StopGame();
+                GameOver();
                 return;
             }
             level++;
@@ -327,6 +335,11 @@ namespace Hatton_Naoise_Breakout
             LevelLabel.Text = $"Level: {level}";
             ResetBall();
             ResetPaddle();
+            PauseGame();
+            await LevelLabel.FadeToAsync(1, 1000);
+            await Task.Delay(1000);
+            await LevelLabel.FadeToAsync(0, 2000);
+            ResumeGame();
         }
 
         
@@ -401,16 +414,52 @@ namespace Hatton_Naoise_Breakout
 
         private void Pause_Button_Clicked(object sender, EventArgs e)
         {
-            _gamePlaying = false;
+            PauseGame();
             PauseGameLabel.IsVisible = true;
         }
 
         private void Play_Button_Clicked(object sender, EventArgs e)
         {
             PauseGameLabel.IsVisible = false;
+            ResumeGame();
+        }
+
+        private void PauseGame() {
+            _gamePlaying = false;
+        }
+
+        private void ResumeGame() {
             _gamePlaying = true;
             _gameClock?.Start();
             _gameTimer?.Start();
+        }
+
+        private async void GameOver() {
+            if (_lives <= 0) {
+                GameOverLabel.Text = "Out of lives!";
+            }
+            if (level >= 5 && _lives > 0 && _timeLeft > 0) {
+                GameOverLabel.Text = "You win!";
+            }
+            await GameOverLabel.FadeToAsync(1, 250);
+            await Task.Delay(2000);
+            await GameOverLabel.FadeToAsync(0, 250);
+            await Shell.Current.GoToAsync("..");
+        }
+
+        private void SetUpLabels(object? sender, EventArgs e) {
+            SetUpLabels();
+        }
+
+        private void SetUpLabels()
+        {
+            PauseGameLabel.TranslationX = (GameArea.Width / 2) - 100;
+            PauseGameLabel.TranslationY = GameArea.Height / 2;
+            LevelLabel.TranslationX = (GameArea.Width / 2) - 100;
+            LevelLabel.TranslationY = GameArea.Height / 2;
+            GameOverLabel.TranslationX = (GameArea.Width / 2) - 100;
+            GameOverLabel.TranslationY = GameArea.Height / 2;
+
         }
     }
 }

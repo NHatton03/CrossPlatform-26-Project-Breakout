@@ -12,7 +12,7 @@
         RowSpacing="10">
 
         <!-- Header: score, high score, time left -->
-        <Grid Grid.Row="0" ColumnDefinitions="*,*,*,*,*,*,*,*">
+        <Grid Grid.Row="0" ColumnDefinitions="*,*,*,*,*,*,*">
             <Label x:Name="ScoreLabel"
                  Grid.Column="0"
                  Text="Score: 0" 
@@ -33,20 +33,16 @@
                  Text="Lives: 5"
                  TextColor="White"/>
 
-            <Label x:Name="LevelLabel"
-                Grid.Column="4"
-                Text="Level: 1"
-                TextColor="White"/>
 
             <Button x:Name="Play_Button"
-                Grid.Column="5"
+                Grid.Column="4"
                 Text="►"
                 WidthRequest="40"
                 TextColor="White"
                 Clicked="Play_Button_Clicked"/>
 
             <Button x:Name="Pause_Button"
-                Grid.Column="6"
+                Grid.Column="5"
                 Text="||"
                 WidthRequest="40"
                 TextColor="White"
@@ -54,7 +50,7 @@
             
 
             <Button x:Name="Menu_Button"
-                    Grid.Column="7"
+                    Grid.Column="6"
                     Text="Main Menu"
                     TextColor="White"
                     Pressed="Menu_Button_Pressed"/>
@@ -96,10 +92,32 @@
                  TextColor="White"
                  FontSize="32"
                  Text="Game Paused"
-                 AbsoluteLayout.LayoutBounds="450,200"
+                 AbsoluteLayout.LayoutBounds="0,0"
                  FontAttributes="Bold"
                  HorizontalTextAlignment="Center"
                   />
+
+            <Label x:Name="LevelLabel"
+                   Opacity="0"
+                   ZIndex="11"
+                   FontAttributes="Bold"
+                   FontSize="45"
+                   AbsoluteLayout.LayoutBounds="0,0"
+                   Text="Level: 1"
+                   TextColor="White"
+                   HorizontalTextAlignment="Center"
+                   />
+
+            <Label  x:Name="GameOverLabel"
+                    Opacity="0"
+                    ZIndex="11"
+                    FontAttributes="Bold"
+                    FontSize="45"
+                    AbsoluteLayout.LayoutBounds="0,0"
+                    Text="Out of time!"
+                    TextColor="White"
+                    HorizontalTextAlignment="Center"
+                    />
         </AbsoluteLayout>
 
 
