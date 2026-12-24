@@ -62,7 +62,7 @@
                             Grid.Column="0"
                             Text="EASY"
                             BackgroundColor="#263B42"
-                            TextColor="Green"
+                            TextColor="LightGreen"
                             CornerRadius="12"
                             Pressed="Easy_Button_Pressed"
                             />
@@ -70,7 +70,7 @@
                         <Button
                             x:Name="Medium_Button"
                             Grid.Column="1"
-                            Text="MEDIUM"
+                            Text="NORMAL"
                             BackgroundColor="#263B42"
                             TextColor="Orange"
                             CornerRadius="12"

@@ -51,7 +51,7 @@
 
             <Button x:Name="Menu_Button"
                     Grid.Column="6"
-                    Text="Main Menu"
+                    Text="Menu"
                     TextColor="White"
                     Pressed="Menu_Button_Pressed"/>
 
@@ -65,27 +65,35 @@
                       IsClippedToBounds="True"
                       HeightRequest="400">
 
-            <Image Source="background_one.jpg"
+            <Image Source="background_two.jpg"
                    Aspect="AspectFill"
                    AbsoluteLayout.LayoutBounds="0,0,1,1"
                    AbsoluteLayout.LayoutFlags="All"
                    ZIndex="0"/>
 
-            <BoxView x:Name="Paddle"
-                   Color="White"
-                   CornerRadius="4"
-                   WidthRequest="100"
-                   HeightRequest="15"  
+            <Border x:Name="Paddle"
+                    Stroke="Transparent"
+                    Padding="0"
+                WidthRequest="100"
+                   HeightRequest="20"  
                    AbsoluteLayout.LayoutBounds="0,0,100,15"
                    AbsoluteLayout.LayoutFlags="None"
-                   ZIndex="1"/>
+                   ZIndex="1">
+                <Image Source="paddle_default.png"
+                       Aspect="AspectFill"/>
+            </Border>
 
-            <BoxView x:Name="Ball"
-                   Color="Yellow"
-                   CornerRadius="8"
+            <Border x:Name="Ball"
+                   Stroke="Transparent"
+                   Padding="0"
+                    HeightRequest="15"
                    AbsoluteLayout.LayoutBounds="0,0,16,16"
-                   ZIndex="2" />
-
+                   ZIndex="2"
+                     >
+                <Image Source="ball_default.png"
+                       Aspect="AspectFill"
+                       />
+            </Border>
             <Label x:Name="PauseGameLabel"
                  IsVisible="False"
                  ZIndex="10"

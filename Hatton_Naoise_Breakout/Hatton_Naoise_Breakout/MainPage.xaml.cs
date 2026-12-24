@@ -1,4 +1,5 @@
-﻿using Microsoft.Maui.Layouts;
+﻿using Microsoft.Maui.Controls.Shapes;
+using Microsoft.Maui.Layouts;
 using System.Runtime.CompilerServices;
 
 namespace Hatton_Naoise_Breakout
@@ -31,7 +32,7 @@ namespace Hatton_Naoise_Breakout
         private readonly List<Brick> _bricks = new();
         private BrickSpawner BrickSpawner;
         int level = 1;
-        DifficultySetting difficulty = DifficultySetting.EASY;
+        public static DifficultySetting difficulty = DifficultySetting.NORMAL;
 
 
 
@@ -346,10 +347,10 @@ namespace Hatton_Naoise_Breakout
         private async Task ShowPaddleImpactAsync()
         {
             //Creating a new visual clone of the paddle to show the impact
-            BoxView impact = new BoxView
+            Border impact = new Border
             {
-                Color = Paddle.Color,
-                CornerRadius = 4,
+                Content = new Image { Source = "paddle_default.png", Aspect = Aspect.AspectFill},
+                StrokeShape = new RoundRectangle { CornerRadius = 8},
                 Opacity = 0.9,
                 InputTransparent = true,
                 ZIndex = 5
@@ -380,10 +381,10 @@ namespace Hatton_Naoise_Breakout
         private async Task ShowBallImpactAsync()
         {
             //Creating a new visual clone of the ball to show the impact
-            BoxView impact = new BoxView
+            Border impact = new Border
             {
-                Color = Ball.Color,
-                CornerRadius = 8,
+                Content = new Image { Source = "ball_default.png", Aspect = Aspect.AspectFill},
+                StrokeShape = new RoundRectangle { CornerRadius = 8 },
                 Opacity = 0.9,
                 InputTransparent = true,
                 ZIndex = 5

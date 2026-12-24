@@ -4,7 +4,7 @@ using System.Text;
 
 namespace Hatton_Naoise_Breakout
 {
-    internal enum DifficultySetting
+    public enum DifficultySetting
     {
         EASY,NORMAL,HARD
 
