@@ -127,6 +127,14 @@
                     TextColor="White"
                     HorizontalTextAlignment="Center"
                     />
+
+            <Label x:Name="ComboLabel"
+                   Opacity="0"
+                   ZIndex="11"
+                   FontAttributes="Bold"
+                   FontSize="45"
+                   Text="x10"
+                   TextColor="White"/>
         </AbsoluteLayout>
 
 

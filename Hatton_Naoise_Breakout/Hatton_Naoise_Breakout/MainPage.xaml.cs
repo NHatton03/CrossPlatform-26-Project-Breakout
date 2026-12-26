@@ -33,7 +33,7 @@ namespace Hatton_Naoise_Breakout
         private BrickSpawner BrickSpawner;
         int level = 1;
         public static DifficultySetting difficulty = DifficultySetting.NORMAL;
-
+        int _combo = 0;
 
 
 
@@ -166,6 +166,8 @@ namespace Hatton_Naoise_Breakout
             //Ball.height+50 to ensure that the ball moves from it's start position and doesn't reverse as soon as the game loads.
             Ball.TranslationX = GameArea.Width / 2 - Ball.Width / 2;
             Ball.TranslationY = GameArea.Height - PaddleBounds.Height - (Ball.Height+50);
+            _ballSpeed = 10;
+            _combo = 8;
             LaunchBall();
         }
 
@@ -275,6 +277,13 @@ namespace Hatton_Naoise_Breakout
                 else { 
                     _ballDy *= -1;
                 }
+                if (_combo % 10 == 0 && _combo != 0) {
+                    ComboLabel.TranslationX = _bricks[i].Bounds.X;
+                    ComboLabel.TranslationY = _bricks[i].Bounds.Y;
+                    ComboLabel.Text = $"x{_combo}";
+                    ComboLabel.Opacity = 1;
+                    ComboLabel.FadeToAsync(0,200);
+                }
                 //Removes hit brick from view and list of Brick objects
                 GameArea.Children.Remove(_bricks[i].View);
                 _bricks.RemoveAt(i);
@@ -298,6 +307,8 @@ namespace Hatton_Naoise_Breakout
 
         private void OnBrickDestroyed() {
             _score++;
+            _ballSpeed++;
+            _combo++;
             ScoreLabel.Text = $"Score: {_score}";
             if (_score > _highScore) {
                 _highScore = _score;

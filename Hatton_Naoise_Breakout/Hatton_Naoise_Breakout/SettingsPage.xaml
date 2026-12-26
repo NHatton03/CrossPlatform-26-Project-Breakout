@@ -38,12 +38,6 @@
             </Grid>
 
             <!-- Difficulty -->
-            <Border
-                BackgroundColor="#1B2035"
-                Stroke="#303853"
-                StrokeThickness="1"
-                Padding="20"
-                StrokeShape="RoundRectangle 18">
 
                 <VerticalStackLayout Spacing="15">
 
@@ -90,9 +84,14 @@
 
 
                 </VerticalStackLayout>
-            </Border>
+            
 
             <!-- Custom Paddle -->
+            <Label
+                Text="CUSTOM PADDLE"
+                FontSize="16"
+                FontAttributes="Bold"
+                TextColor="White"/>
             <Button
                 x:Name="Paddle_Button"
                 Text="＋  Upload Custom Paddle"
