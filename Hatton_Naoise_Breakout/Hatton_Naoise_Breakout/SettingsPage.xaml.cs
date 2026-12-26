@@ -33,9 +33,30 @@ public partial class SettingsPage : ContentPage
         await Hard_Button.ScaleToAsync(1, 100);
     }
 
-    private void Paddle_Button_Pressed(object sender, EventArgs e)
+    private async void Paddle_Button_Pressed(object sender, EventArgs e)
     {
+        await Paddle_Button.ScaleToAsync(0.9, 100);
+        await Paddle_Button.ScaleToAsync(1, 100);
+        try {
+            var picked = await FilePicker.Default.PickAsync(new PickOptions {
+                FileTypes = FilePickerFileType.Images
+            });
+            if (picked == null) {
+                return;
+            }
+            string fileName = picked.FileName;
+            string path = Path.Combine(FileSystem.AppDataDirectory, fileName);
 
+            using (var source = await picked.OpenReadAsync())
+            using (var destination = File.Create(path))
+            { 
+                await source.CopyToAsync(destination);
+            }
+            Application.Current?.Resources["GamePaddle"] = ImageSource.FromFile(path);
+        }
+        catch (Exception ex) {
+            await DisplayAlertAsync("Couldn't load image", ex.Message, "OK");
+        }
     }
 
     private void Save_Button_Pressed(object sender, EventArgs e)
@@ -45,7 +66,7 @@ public partial class SettingsPage : ContentPage
 
     private async void BgOne_Button_Pressed(object sender, EventArgs e)
     {
-        var file = (string)((ImageButton)sender).CommandParameter;
+        string file = (string)((ImageButton)sender).CommandParameter;
 
         Application.Current?.Resources["MainPageBackground"] = ImageSource.FromFile(file);
         await BgOne_Button.ScaleToAsync(0.9, 100);
@@ -54,7 +75,7 @@ public partial class SettingsPage : ContentPage
 
     private  async void BgTwo_Button_Pressed(object sender, EventArgs e)
     {
-        var file = (string)((ImageButton)sender).CommandParameter;
+        string file = (string)((ImageButton)sender).CommandParameter;
 
         Application.Current?.Resources["MainPageBackground"] = ImageSource.FromFile(file);
         await BgTwo_Button.ScaleToAsync(0.9, 100);
@@ -63,7 +84,7 @@ public partial class SettingsPage : ContentPage
 
     private async void BgThree_Button_Pressed(object sender, EventArgs e)
     {
-        var file = (string)((ImageButton)sender).CommandParameter;
+        string file = (string)((ImageButton)sender).CommandParameter;
 
         Application.Current?.Resources["MainPageBackground"] = ImageSource.FromFile(file);
         await BgThree_Button.ScaleToAsync(0.9, 100);
@@ -72,10 +93,17 @@ public partial class SettingsPage : ContentPage
 
     private async void BgFour_Button_Pressed(object sender, EventArgs e)
     {
-        var file = (string)((ImageButton)sender).CommandParameter;
+        string file = (string)((ImageButton)sender).CommandParameter;
 
         Application.Current?.Resources["MainPageBackground"] = ImageSource.FromFile(file);
         await BgFour_Button.ScaleToAsync(0.9, 100);
         await BgFour_Button.ScaleToAsync(1, 100);
+    }
+
+    private async void Paddle_Reset_Button_Pressed(object sender, EventArgs e)
+    {
+        await Paddle_Reset_Button.ScaleToAsync(0.9, 100);
+        await Paddle_Reset_Button.ScaleToAsync(1, 100);
+        Application.Current?.Resources["GamePaddle"] = ImageSource.FromFile("paddle_default.png");
     }
 }

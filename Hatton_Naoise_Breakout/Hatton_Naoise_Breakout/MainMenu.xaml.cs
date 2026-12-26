@@ -24,11 +24,16 @@ public partial class MainMenu : ContentPage
 
     private async void Play_Button_Pressed(object sender, EventArgs e)
     {
+        await Play_Button.ScaleToAsync(0.9, 100);
+        await Play_Button.ScaleToAsync(1, 100);
         await Shell.Current.GoToAsync(nameof(MainPage));
+
     }
 
     private async void Settings_Button_Pressed(object sender, EventArgs e)
     {
+        await Settings_Button.ScaleToAsync(0.9, 100);
+        await Settings_Button.ScaleToAsync(1, 100);
         await Shell.Current.GoToAsync(nameof(SettingsPage));
     }
 

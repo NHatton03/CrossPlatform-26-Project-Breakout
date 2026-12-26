@@ -103,6 +103,16 @@
                 Pressed="Paddle_Button_Pressed"
             />
 
+            <Button
+                x:Name="Paddle_Reset_Button"
+                Text="Reset Paddle to Default"
+                BackgroundColor="#7657FF"
+                TextColor="White"
+                CornerRadius="12"
+                FontAttributes="Italic"
+                Pressed="Paddle_Reset_Button_Pressed"
+                                />
+            <!--Change Background-->
             <Label
                 Text="CHANGE BACKGROUND"
                 FontSize="16"

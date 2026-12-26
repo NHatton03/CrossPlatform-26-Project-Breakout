@@ -6,6 +6,7 @@
     <Application.Resources>
         <ResourceDictionary>
             <FileImageSource x:Key="MainPageBackground" File="background_two.jpg"/>
+            <FileImageSource x:Key="GamePaddle" File="paddle_default.png"/>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Resources/Styles/Colors.xaml" />
                 <ResourceDictionary Source="Resources/Styles/Styles.xaml" />

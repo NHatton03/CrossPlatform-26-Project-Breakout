@@ -347,9 +347,9 @@ namespace Hatton_Naoise_Breakout
         private async Task ShowPaddleImpactAsync()
         {
             //Creating a new visual clone of the paddle to show the impact
+           
             Border impact = new Border
             {
-                Content = new Image { Source = "paddle_default.png", Aspect = Aspect.AspectFill},
                 StrokeShape = new RoundRectangle { CornerRadius = 8},
                 Opacity = 0.9,
                 InputTransparent = true,

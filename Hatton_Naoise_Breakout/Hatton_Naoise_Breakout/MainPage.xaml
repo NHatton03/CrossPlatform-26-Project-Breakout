@@ -80,7 +80,7 @@
                    AbsoluteLayout.LayoutBounds="0,0,100,15"
                    AbsoluteLayout.LayoutFlags="None"
                    ZIndex="1">
-                <Image Source="paddle_default.png"
+                <Image Source="{DynamicResource GamePaddle}"
                        Aspect="AspectFill"/>
             </Border>
 
