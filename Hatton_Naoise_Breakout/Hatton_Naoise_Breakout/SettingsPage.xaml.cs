@@ -42,4 +42,40 @@ public partial class SettingsPage : ContentPage
     {
 
     }
+
+    private async void BgOne_Button_Pressed(object sender, EventArgs e)
+    {
+        var file = (string)((ImageButton)sender).CommandParameter;
+
+        Application.Current?.Resources["MainPageBackground"] = ImageSource.FromFile(file);
+        await BgOne_Button.ScaleToAsync(0.9, 100);
+        await BgOne_Button.ScaleToAsync(1, 100);
+    }
+
+    private  async void BgTwo_Button_Pressed(object sender, EventArgs e)
+    {
+        var file = (string)((ImageButton)sender).CommandParameter;
+
+        Application.Current?.Resources["MainPageBackground"] = ImageSource.FromFile(file);
+        await BgTwo_Button.ScaleToAsync(0.9, 100);
+        await BgTwo_Button.ScaleToAsync(1, 100);
+    }
+
+    private async void BgThree_Button_Pressed(object sender, EventArgs e)
+    {
+        var file = (string)((ImageButton)sender).CommandParameter;
+
+        Application.Current?.Resources["MainPageBackground"] = ImageSource.FromFile(file);
+        await BgThree_Button.ScaleToAsync(0.9, 100);
+        await BgThree_Button.ScaleToAsync(1, 100);
+    }
+
+    private async void BgFour_Button_Pressed(object sender, EventArgs e)
+    {
+        var file = (string)((ImageButton)sender).CommandParameter;
+
+        Application.Current?.Resources["MainPageBackground"] = ImageSource.FromFile(file);
+        await BgFour_Button.ScaleToAsync(0.9, 100);
+        await BgFour_Button.ScaleToAsync(1, 100);
+    }
 }

@@ -65,7 +65,8 @@
                       IsClippedToBounds="True"
                       HeightRequest="400">
 
-            <Image Source="background_two.jpg"
+            <Image x:Name="Background"
+                   Source="{DynamicResource MainPageBackground}"
                    Aspect="AspectFill"
                    AbsoluteLayout.LayoutBounds="0,0,1,1"
                    AbsoluteLayout.LayoutFlags="All"
