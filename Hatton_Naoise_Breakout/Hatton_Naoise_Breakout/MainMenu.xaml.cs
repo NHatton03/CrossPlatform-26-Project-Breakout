@@ -3,10 +3,13 @@ namespace Hatton_Naoise_Breakout;
 public partial class MainMenu : ContentPage
 {
     IDispatcherTimer? _timer;
+    PreferencesSettingsSaveLoader PreferencesSaver;
 	public MainMenu()
 	{
 		InitializeComponent();
         InitializeTimer();
+        PreferencesSaver = new PreferencesSettingsSaveLoader();
+        Loaded += OnPageLoaded;
         
 	}
 
@@ -20,6 +23,25 @@ public partial class MainMenu : ContentPage
     {
         base.OnAppearing();
         _timer?.Start();
+    }
+
+    private void OnPageLoaded(object? sender, EventArgs e)
+    {
+        var settings = PreferencesSaver.LoadSettings();
+        if (settings == null)
+        {
+            Settings defaultSettings = new Settings
+            {
+                Difficulty = DifficultySetting.NORMAL,
+                CustomPaddleFilePath = "paddle_default.png",
+                BackgroundFileName = "background_two.jpg"
+            };
+            settings = defaultSettings;
+            PreferencesSaver.SaveSettings(defaultSettings);
+        }
+
+        Application.Current?.Resources["MainPageBackground"] = ImageSource.FromFile(settings.BackgroundFileName);
+        Application.Current?.Resources["GamePaddle"] = ImageSource.FromFile(settings.CustomPaddleFilePath);
     }
 
     private async void Play_Button_Pressed(object sender, EventArgs e)

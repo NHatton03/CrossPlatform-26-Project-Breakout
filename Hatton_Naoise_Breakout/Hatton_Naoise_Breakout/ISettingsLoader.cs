@@ -7,5 +7,6 @@ namespace Hatton_Naoise_Breakout
     internal interface ISettingsLoader
     {
         int LoadHighScore();
+        Settings? LoadSettings();
     }
 }

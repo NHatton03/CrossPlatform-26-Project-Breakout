@@ -32,7 +32,7 @@ namespace Hatton_Naoise_Breakout
         private readonly List<Brick> _bricks = new();
         private BrickSpawner BrickSpawner;
         int level = 1;
-        public static DifficultySetting difficulty = DifficultySetting.NORMAL;
+        //public static DifficultySetting difficulty = DifficultySetting.NORMAL;
         int _combo = 0;
 
 
@@ -41,7 +41,6 @@ namespace Hatton_Naoise_Breakout
         {
             InitializeComponent();
             InitializeGameTimers();
-            //Loaded += OnPageLoaded;
             PreferencesSaver = new PreferencesSettingsSaveLoader();
             BrickSpawner = new BrickSpawner(GameArea, _bricks);
             GameArea.SizeChanged += OnGameAreaSizeChanged;
@@ -137,7 +136,7 @@ namespace Hatton_Naoise_Breakout
             HighScoreLabel.Text = $"Best: {_highScore}";
             ResetPaddle();
             ResetBall();
-            BrickSpawner.SpawnBricks(level, difficulty);
+            BrickSpawner.SpawnBricks(level, PreferencesSaver.LoadSettings().Difficulty);
             await LevelLabel.FadeToAsync(1,1000);
             await Task.Delay(1000);
             await LevelLabel.FadeToAsync(0, 2000);
@@ -167,7 +166,7 @@ namespace Hatton_Naoise_Breakout
             Ball.TranslationX = GameArea.Width / 2 - Ball.Width / 2;
             Ball.TranslationY = GameArea.Height - PaddleBounds.Height - (Ball.Height+50);
             _ballSpeed = 10;
-            _combo = 8;
+            _combo = 0;
             LaunchBall();
         }
 
@@ -343,7 +342,7 @@ namespace Hatton_Naoise_Breakout
             }
             level++;
             _timeLeft += 15;
-            BrickSpawner.SpawnBricks(level, difficulty);
+            BrickSpawner.SpawnBricks(level, PreferencesSaver.LoadSettings().Difficulty);
             LevelLabel.Text = $"Level: {level}";
             ResetBall();
             ResetPaddle();

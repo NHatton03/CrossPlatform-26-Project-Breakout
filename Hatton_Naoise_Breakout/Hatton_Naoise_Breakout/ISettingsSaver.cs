@@ -7,6 +7,6 @@ namespace Hatton_Naoise_Breakout
     internal interface ISettingsSaver
     {
         abstract void SaveHighScore(int highScore);
-
+        abstract void SaveSettings(Settings settings);
     }
 }
