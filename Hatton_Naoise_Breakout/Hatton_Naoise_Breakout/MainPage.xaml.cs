@@ -1,6 +1,8 @@
 ﻿using Microsoft.Maui.Controls.Shapes;
 using Microsoft.Maui.Layouts;
+using Plugin.Maui.Audio;
 using System.Runtime.CompilerServices;
+
 
 namespace Hatton_Naoise_Breakout
 {
@@ -32,18 +34,22 @@ namespace Hatton_Naoise_Breakout
         private readonly List<Brick> _bricks = new();
         private BrickSpawner BrickSpawner;
         int level = 1;
-        //public static DifficultySetting difficulty = DifficultySetting.NORMAL;
         int _combo = 0;
+        private readonly IAudioManager _audioManager;
+        private IAudioPlayer? _audioplayer;
+        private readonly IAudioManager _audioManager2;
+        private IAudioPlayer? _audioplayer2;
 
 
-
-        public MainPage()
+        public MainPage(IAudioManager audioManager, IAudioManager audioManager2)
         {
             InitializeComponent();
             InitializeGameTimers();
             PreferencesSaver = new PreferencesSettingsSaveLoader();
             BrickSpawner = new BrickSpawner(GameArea, _bricks);
             GameArea.SizeChanged += OnGameAreaSizeChanged;
+            _audioManager = audioManager;
+            _audioManager2 = audioManager2;
         }
 
         protected override void OnDisappearing()
@@ -96,7 +102,7 @@ namespace Hatton_Naoise_Breakout
             _paddleDirection = 1;
         }
 
-        private void LeftButton_Pressed(object sender, EventArgs e)
+        private async void LeftButton_Pressed(object sender, EventArgs e)
         {
             _paddleDirection = -1;
         }
@@ -136,6 +142,7 @@ namespace Hatton_Naoise_Breakout
             HighScoreLabel.Text = $"Best: {_highScore}";
             ResetPaddle();
             ResetBall();
+            InitializeAudio();
             BrickSpawner.SpawnBricks(level, PreferencesSaver.LoadSettings().Difficulty);
             await LevelLabel.FadeToAsync(1,1000);
             await Task.Delay(1000);
@@ -201,26 +208,37 @@ namespace Hatton_Naoise_Breakout
             double MaxX = GameArea.Width - Ball.Width;
             //Checking that the ball has touched the left most wall and reversing its direction
             if (Ball.TranslationX <= 0) {
+                _audioplayer?.Stop();
+                _audioplayer?.Play();
                 Ball.TranslationX = 0;
                 _ballDx = Math.Abs(_ballDx);
                 await ShowBallImpactAsync();
                 //Checking that the ball has touched the right most wall and reversing its direction
             } else if (Ball.TranslationX >= MaxX) {
+                _audioplayer?.Stop();
+                _audioplayer?.Play();
                 Ball.TranslationX = MaxX;
                 _ballDx = -Math.Abs(_ballDx);
                 await ShowBallImpactAsync();
+                
             }
             //Checking that the ball has touched the ceiling and reversing its direction
             if (Ball.TranslationY <= 0) {
+                _audioplayer?.Stop();
+                _audioplayer?.Play();
                 Ball.TranslationY = 0;
                 _ballDy = Math.Abs(_ballDy);
                 await ShowBallImpactAsync();
+                
             }
             //Checking if the ball has passed the paddle and hit the floor and calling the "Game over/lose life funtion"(unimplemented at the moment)
             if (Ball.TranslationY >= UpperBallBound) {
+                _audioplayer2?.Stop();
+                _audioplayer2?.Play();
                 OnBallLost();
                 ResetBall();
             }
+            
             
         }
 
@@ -236,7 +254,8 @@ namespace Hatton_Naoise_Breakout
             if (!ball.IntersectsWith(paddle)) {
                 return;
             }
-
+            _audioplayer?.Stop();
+            _audioplayer?.Play();
             double ballCentre = ball.X + ball.Width / 2;
             double paddleCentre = paddle.X + paddle.Width / 2;
             //Checking to if the ball hit the left, centre or right hand side of the paddle
@@ -254,6 +273,7 @@ namespace Hatton_Naoise_Breakout
                 ShowBallImpactAsync()
                 );
             
+            
         }
 
         private async void HandleBricks() {
@@ -268,7 +288,10 @@ namespace Hatton_Naoise_Breakout
                 //Checks if the ball hit the top/bottom or either side of the brick and flips the appropirate axis
                 double overlapX = Math.Min(ball.Right, brick.Right) - Math.Max(ball.Left, brick.Left);
                 double overlapY = Math.Min(ball.Bottom, brick.Bottom) - Math.Max(ball.Top, brick.Top);
-
+                
+                _audioplayer?.Stop();
+                _audioplayer?.Play();
+                
                 if (overlapX < overlapY)
                 {
                     _ballDx *= -1;
@@ -289,7 +312,7 @@ namespace Hatton_Naoise_Breakout
                 await ShowBallImpactAsync();
                 OnBrickDestroyed();
                 break;
-
+               
             }
         }
 
@@ -471,6 +494,15 @@ namespace Hatton_Naoise_Breakout
             GameOverLabel.TranslationX = (GameArea.Width / 2) - 100;
             GameOverLabel.TranslationY = GameArea.Height / 2;
 
+        }
+
+        private async void InitializeAudio() {
+            _audioplayer?.Dispose();
+            _audioplayer = _audioManager.CreatePlayer(
+                await FileSystem.OpenAppPackageFileAsync("sound_one.mp3"));
+            _audioplayer2?.Dispose();
+            _audioplayer2 = _audioManager2.CreatePlayer(
+                await FileSystem.OpenAppPackageFileAsync("sound_two.mp3"));
         }
     }
 }

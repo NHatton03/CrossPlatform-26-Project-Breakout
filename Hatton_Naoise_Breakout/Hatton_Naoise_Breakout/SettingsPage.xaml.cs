@@ -41,7 +41,7 @@ public partial class SettingsPage : ContentPage
         await Paddle_Button.ScaleToAsync(0.9, 100);
         await Paddle_Button.ScaleToAsync(1, 100);
         try {
-            var picked = await FilePicker.Default.PickAsync(new PickOptions {
+            FileResult? picked = await FilePicker.Default.PickAsync(new PickOptions {
                 FileTypes = FilePickerFileType.Images
             });
             if (picked == null) {
@@ -60,13 +60,6 @@ public partial class SettingsPage : ContentPage
         catch (Exception ex) {
             await DisplayAlertAsync("Couldn't load image", ex.Message, "OK");
         }
-    }
-
-    private async void Save_Button_Pressed(object sender, EventArgs e)
-    {
-        await Save_Button.ScaleToAsync(0.9, 100);
-        await Save_Button.ScaleToAsync(1, 100);
-        //PreferencesSettingsSaveLoader.SaveSettings();
     }
 
     private async void BgOne_Button_Pressed(object sender, EventArgs e)

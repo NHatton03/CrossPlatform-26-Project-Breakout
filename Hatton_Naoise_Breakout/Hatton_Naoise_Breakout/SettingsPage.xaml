@@ -164,20 +164,7 @@
                             />
             </Grid>
 
-            <!-- Save -->
-            <Button
-                x:Name="Save_Button"
-                Text="SAVE SETTINGS"
-                BackgroundColor="#7657FF"
-                TextColor="White"
-                FontSize="16"
-                FontAttributes="Bold" 
-                CornerRadius="15"
-                HeightRequest="55"
-                Pressed="Save_Button_Pressed"
-                />
 
-            
 
         </VerticalStackLayout>
     </ScrollView>
