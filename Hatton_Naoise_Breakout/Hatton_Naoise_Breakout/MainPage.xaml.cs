@@ -41,15 +41,15 @@ namespace Hatton_Naoise_Breakout
         private IAudioPlayer? _audioplayer2;
 
 
-        public MainPage(IAudioManager audioManager, IAudioManager audioManager2)
+        public MainPage()
         {
             InitializeComponent();
             InitializeGameTimers();
             PreferencesSaver = new PreferencesSettingsSaveLoader();
             BrickSpawner = new BrickSpawner(GameArea, _bricks);
             GameArea.SizeChanged += OnGameAreaSizeChanged;
-            _audioManager = audioManager;
-            _audioManager2 = audioManager2;
+            _audioManager = new AudioManager();
+            _audioManager2 = new AudioManager();
         }
 
         protected override void OnDisappearing()

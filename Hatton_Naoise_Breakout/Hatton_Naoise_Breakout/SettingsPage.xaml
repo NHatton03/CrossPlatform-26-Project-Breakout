@@ -8,7 +8,7 @@
         <VerticalStackLayout
             Padding="25,35"
             Spacing="22">
-
+            
             <!-- Header -->
             <Grid ColumnDefinitions="Auto,*">
                 <Button
@@ -40,8 +40,13 @@
             <!-- Difficulty -->
 
                 <VerticalStackLayout Spacing="15">
-
-                    <Label
+                <VerticalStackLayout.Resources>
+                    <Style TargetType="Button">
+                        <Setter Property="BorderWidth" Value="3"/>
+                        <Setter Property="BorderColor" Value="Transparent"/>
+                    </Style>
+                </VerticalStackLayout.Resources>
+                <Label
                         Text="GAME DIFFICULTY"
                         FontSize="16"
                         FontAttributes="Bold"
@@ -92,6 +97,11 @@
                 FontSize="16"
                 FontAttributes="Bold"
                 TextColor="White"/>
+
+            <Image x:Name="Preview"
+                   Source="{DynamicResource GamePaddle}"
+                   HeightRequest="100"
+                   WidthRequest="100"/>
             <Button
                 x:Name="Paddle_Button"
                 Text="＋  Upload Custom Paddle"
@@ -111,19 +121,26 @@
                 FontAttributes="Italic"
                 Pressed="Paddle_Reset_Button_Pressed"
                                 />
-            <!--Change Background-->
-            <Label
+            <VerticalStackLayout Spacing="15">
+                <VerticalStackLayout.Resources>
+                    <Style TargetType="ImageButton">
+                        <Setter Property="BorderWidth" Value="3"/>
+                        <Setter Property="BorderColor" Value="Transparent"/>
+                    </Style>
+                </VerticalStackLayout.Resources>
+                <!--Change Background-->
+                <Label
                 Text="CHANGE BACKGROUND"
                 FontSize="16"
                 FontAttributes="Bold"
                 TextColor="White"
                 />
 
-            <Grid
+                <Grid
                         ColumnDefinitions="*,*,*,*"
                         ColumnSpacing="10">
 
-                <ImageButton Source="background_one.jpg"
+                    <ImageButton Source="background_one.jpg"
                              CommandParameter="background_one.jpg"
                             x:Name="BgOne_Button"
                             Grid.Column="0"
@@ -133,7 +150,7 @@
                             Pressed="BgOne_Button_Pressed"
                             />
 
-                <ImageButton Source="background_two.jpg"
+                    <ImageButton Source="background_two.jpg"
                              CommandParameter="background_two.jpg"
                             x:Name="BgTwo_Button"
                             Grid.Column="1"
@@ -143,7 +160,7 @@
                             Pressed="BgTwo_Button_Pressed"
                             />
 
-                <ImageButton Source="background_three.jpg"
+                    <ImageButton Source="background_three.jpg"
                              CommandParameter="background_three.jpg"
                             x:Name="BgThree_Button"
                             Grid.Column="2"
@@ -153,7 +170,7 @@
                             Pressed="BgThree_Button_Pressed"
                             />
 
-                <ImageButton Source="background_four.jpg"
+                    <ImageButton Source="background_four.jpg"
                              CommandParameter="background_four.jpg"
                             x:Name="BgFour_Button"
                             Grid.Column="3"
@@ -162,8 +179,8 @@
                             CornerRadius="12"
                             Pressed="BgFour_Button_Pressed"
                             />
-            </Grid>
-
+                </Grid>
+            </VerticalStackLayout>
 
 
         </VerticalStackLayout>

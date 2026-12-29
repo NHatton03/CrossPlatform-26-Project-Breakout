@@ -4,27 +4,32 @@ public partial class SettingsPage : ContentPage
 {
 
     private PreferencesSettingsSaveLoader PreferencesSettingsSaveLoader;
-	public SettingsPage()
-	{
-		InitializeComponent();
+    private Button? _selectedButton;
+    private ImageButton? _selectedImageButton;
+    public SettingsPage()
+    {
+        InitializeComponent();
         PreferencesSettingsSaveLoader = new PreferencesSettingsSaveLoader();
-	}
+    }
 
     private async void Menu_Button_Pressed(object sender, EventArgs e)
     {
-        await Shell.Current.GoToAsync("..");
+        await Shell.Current.GoToAsync("//MainMenu");
     }
 
     private async void Easy_Button_Pressed(object sender, EventArgs e)
     {
         Updatedifficulty(DifficultySetting.EASY);
+        ButtonHighLight(sender);
         await Easy_Button.ScaleToAsync(0.9, 100);
         await Easy_Button.ScaleToAsync(1, 100);
+
     }
 
     private async void Medium_Button_Pressed(object sender, EventArgs e)
     {
         Updatedifficulty(DifficultySetting.NORMAL);
+        ButtonHighLight(sender);
         await Medium_Button.ScaleToAsync(0.9, 100);
         await Medium_Button.ScaleToAsync(1, 100);
     }
@@ -32,19 +37,25 @@ public partial class SettingsPage : ContentPage
     private async void Hard_Button_Pressed(object sender, EventArgs e)
     {
         Updatedifficulty(DifficultySetting.HARD);
+        ButtonHighLight(sender);
         await Hard_Button.ScaleToAsync(0.9, 100);
         await Hard_Button.ScaleToAsync(1, 100);
+
+
     }
 
     private async void Paddle_Button_Pressed(object sender, EventArgs e)
     {
         await Paddle_Button.ScaleToAsync(0.9, 100);
         await Paddle_Button.ScaleToAsync(1, 100);
-        try {
-            FileResult? picked = await FilePicker.Default.PickAsync(new PickOptions {
+        try
+        {
+            FileResult? picked = await FilePicker.Default.PickAsync(new PickOptions
+            {
                 FileTypes = FilePickerFileType.Images
             });
-            if (picked == null) {
+            if (picked == null)
+            {
                 return;
             }
             string fileName = picked.FileName;
@@ -52,13 +63,18 @@ public partial class SettingsPage : ContentPage
 
             using (var source = await picked.OpenReadAsync())
             using (var destination = File.Create(path))
-            { 
+            {
                 await source.CopyToAsync(destination);
             }
             UpdatePaddle(path);
+            Preview.Source = ImageSource.FromFile(path);
         }
-        catch (Exception ex) {
+        catch (Exception ex)
+        {
             await DisplayAlertAsync("Couldn't load image", ex.Message, "OK");
+        }
+        finally {
+
         }
     }
 
@@ -67,15 +83,17 @@ public partial class SettingsPage : ContentPage
         string file = (string)((ImageButton)sender).CommandParameter;
 
         UpdateBackground(file);
+        ImageButtonHighLight(sender);
         await BgOne_Button.ScaleToAsync(0.9, 100);
         await BgOne_Button.ScaleToAsync(1, 100);
     }
 
-    private  async void BgTwo_Button_Pressed(object sender, EventArgs e)
+    private async void BgTwo_Button_Pressed(object sender, EventArgs e)
     {
         string file = (string)((ImageButton)sender).CommandParameter;
 
         UpdateBackground(file);
+        ImageButtonHighLight(sender);
         await BgTwo_Button.ScaleToAsync(0.9, 100);
         await BgTwo_Button.ScaleToAsync(1, 100);
     }
@@ -85,6 +103,7 @@ public partial class SettingsPage : ContentPage
         string file = (string)((ImageButton)sender).CommandParameter;
 
         UpdateBackground(file);
+        ImageButtonHighLight(sender);
         await BgThree_Button.ScaleToAsync(0.9, 100);
         await BgThree_Button.ScaleToAsync(1, 100);
     }
@@ -94,6 +113,7 @@ public partial class SettingsPage : ContentPage
         string file = (string)((ImageButton)sender).CommandParameter;
 
         UpdateBackground(file);
+        ImageButtonHighLight(sender);
         await BgFour_Button.ScaleToAsync(0.9, 100);
         await BgFour_Button.ScaleToAsync(1, 100);
     }
@@ -103,6 +123,7 @@ public partial class SettingsPage : ContentPage
         await Paddle_Reset_Button.ScaleToAsync(0.9, 100);
         await Paddle_Reset_Button.ScaleToAsync(1, 100);
         UpdatePaddle("paddle_default.png");
+        Preview.Source = ImageSource.FromFile("paddle_default.png");
     }
 
     private void Updatedifficulty(DifficultySetting difficulty) {
@@ -121,5 +142,23 @@ public partial class SettingsPage : ContentPage
         Settings settings = PreferencesSettingsSaveLoader.LoadSettings();
         settings.CustomPaddleFilePath = file;
         PreferencesSettingsSaveLoader.SaveSettings(settings);
+    }
+
+
+    //The previously selected button border is set to transparent, the current button pressed is set to a colored border and 
+    //_selectedButton is reassigned to the button that was just pressed
+    private void ButtonHighLight(object sender) {
+        _selectedButton?.BorderColor = Colors.Transparent;
+        Button btn = (Button)sender;
+        btn.BorderColor = Colors.White;
+        _selectedButton = btn;
+    }
+
+    private void ImageButtonHighLight(object sender) {
+        _selectedImageButton?.BorderColor = Colors.Transparent;
+        ImageButton btn = (ImageButton)sender;
+        btn.BorderColor = Colors.White;
+        _selectedImageButton = btn;
+
     }
 }
