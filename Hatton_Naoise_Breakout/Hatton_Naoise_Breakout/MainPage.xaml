@@ -75,58 +75,52 @@
             <Border x:Name="Paddle"
                     Stroke="Transparent"
                     Padding="0"
-                WidthRequest="100"
-                   HeightRequest="20"  
-                   AbsoluteLayout.LayoutBounds="0,0,100,15"
-                   AbsoluteLayout.LayoutFlags="None"
-                   ZIndex="1">
-                <Image Source="{DynamicResource GamePaddle}"
+                    WidthRequest="100"
+                    HeightRequest="20"  
+                    AbsoluteLayout.LayoutBounds="0,0,100,15"
+                    AbsoluteLayout.LayoutFlags="None"
+                    ZIndex="1">
+                <Image x:Name="Paddle_IMG" 
+                       Source="{DynamicResource GamePaddle}"
                        Aspect="AspectFill"/>
             </Border>
 
             <Border x:Name="Ball"
                    Stroke="Transparent"
                    Padding="0"
-                    HeightRequest="15"
+                   HeightRequest="15"
                    AbsoluteLayout.LayoutBounds="0,0,16,16"
-                   ZIndex="2"
-                     >
+                   ZIndex="2">
                 <Image Source="ball_default.png"
-                       Aspect="AspectFill"
-                       />
+                       Aspect="AspectFill"/>
             </Border>
-            <Label x:Name="PauseGameLabel"
+            
+            <Image x:Name="PauseGameLabel"
                  IsVisible="False"
                  ZIndex="10"
-                 TextColor="White"
-                 FontSize="32"
-                 Text="Game Paused"
+                 Source="paused.png"
                  AbsoluteLayout.LayoutBounds="0,0"
-                 FontAttributes="Bold"
-                 HorizontalTextAlignment="Center"
                   />
 
-            <Label x:Name="LevelLabel"
+            <Image x:Name="LevelLabel"
                    Opacity="0"
                    ZIndex="11"
-                   FontAttributes="Bold"
-                   FontSize="45"
                    AbsoluteLayout.LayoutBounds="0,0"
-                   Text="Level: 1"
-                   TextColor="White"
-                   HorizontalTextAlignment="Center"
+                   Source="level_one.png"
                    />
 
-            <Label  x:Name="GameOverLabel"
+            <Image  x:Name="GameOverLabel"
                     Opacity="0"
                     ZIndex="11"
-                    FontAttributes="Bold"
-                    FontSize="45"
                     AbsoluteLayout.LayoutBounds="0,0"
-                    Text="Out of time!"
-                    TextColor="White"
-                    HorizontalTextAlignment="Center"
+                    Source="timeout.png"
                     />
+
+            <Image x:Name="PowerUpLabel"
+                   Opacity="0"
+                   ZIndex="11"
+                   AbsoluteLayout.LayoutBounds="0,0"
+                   Source="paddle_doubled.png"/>
 
             <Label x:Name="ComboLabel"
                    Opacity="0"

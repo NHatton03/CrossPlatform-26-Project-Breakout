@@ -34,13 +34,13 @@ namespace Hatton_Naoise_Breakout
         private readonly List<Brick> _bricks = new();
         private BrickSpawner BrickSpawner;
         int level = 1;
-        int _combo = 0;
+        int _combo = 5;
         private readonly IAudioManager _audioManager;
         private IAudioPlayer? _audioplayer;
         private readonly IAudioManager _audioManager2;
         private IAudioPlayer? _audioplayer2;
-
-
+        private string[] _levels = { "level_one.png", "level_two.png", "level_three.png", "level_four.png", "level_five.png" };
+        private int _powerUpTimeLeft = -1;
         public MainPage()
         {
             InitializeComponent();
@@ -172,8 +172,6 @@ namespace Hatton_Naoise_Breakout
             //Ball.height+50 to ensure that the ball moves from it's start position and doesn't reverse as soon as the game loads.
             Ball.TranslationX = GameArea.Width / 2 - Ball.Width / 2;
             Ball.TranslationY = GameArea.Height - PaddleBounds.Height - (Ball.Height+50);
-            _ballSpeed = 10;
-            _combo = 0;
             LaunchBall();
         }
 
@@ -306,6 +304,14 @@ namespace Hatton_Naoise_Breakout
                     ComboLabel.Opacity = 1;
                     ComboLabel.FadeToAsync(0,200);
                 }
+
+                if (_combo % 5 == 0 && _combo != 0 && _paddleWidth < 300) {
+                    _powerUpTimeLeft = 10;
+                    doublePaddleSize();
+                    await PowerUpLabel.FadeToAsync(1,100);
+                    PowerUpLabel.FadeToAsync(0, 800);
+                    
+                }
                 //Removes hit brick from view and list of Brick objects
                 GameArea.Children.Remove(_bricks[i].View);
                 _bricks.RemoveAt(i);
@@ -319,6 +325,9 @@ namespace Hatton_Naoise_Breakout
 
         private void OnBallLost() {
             _lives--;
+            _ballSpeed = 10;
+            _paddleSpeed = 10;
+            _combo = 0;
             LivesLabel.Text = $"Lives: {_lives}";
             if (_lives <= 0) {
                 LivesLabel.Text = "Lives: 0";
@@ -330,6 +339,7 @@ namespace Hatton_Naoise_Breakout
         private void OnBrickDestroyed() {
             _score++;
             _ballSpeed++;
+            _paddleSpeed++;
             _combo++;
             ScoreLabel.Text = $"Score: {_score}";
             if (_score > _highScore) {
@@ -350,6 +360,13 @@ namespace Hatton_Naoise_Breakout
                 StopGame();
                 GameOver();
             }
+            if (_powerUpTimeLeft > 0) {
+                _powerUpTimeLeft--;
+            }
+            if (_powerUpTimeLeft == 0) {
+                resetPaddleSize();
+                _powerUpTimeLeft = -1;
+            }
         }
 
         private async void StopGame() {
@@ -366,7 +383,7 @@ namespace Hatton_Naoise_Breakout
             level++;
             _timeLeft += 15;
             BrickSpawner.SpawnBricks(level, PreferencesSaver.LoadSettings().Difficulty);
-            LevelLabel.Text = $"Level: {level}";
+            LevelLabel.Source = _levels[level-1];
             ResetBall();
             ResetPaddle();
             PauseGame();
@@ -470,10 +487,10 @@ namespace Hatton_Naoise_Breakout
 
         private async void GameOver() {
             if (_lives <= 0) {
-                GameOverLabel.Text = "Out of lives!";
+                GameOverLabel.Source = "lives.png";
             }
             if (level >= 5 && _lives > 0 && _timeLeft > 0) {
-                GameOverLabel.Text = "You win!";
+                GameOverLabel.Source = "win.png";
             }
             await GameOverLabel.FadeToAsync(1, 250);
             await Task.Delay(2000);
@@ -487,13 +504,14 @@ namespace Hatton_Naoise_Breakout
 
         private void SetUpLabels()
         {
-            PauseGameLabel.TranslationX = (GameArea.Width / 2) - 100;
-            PauseGameLabel.TranslationY = GameArea.Height / 2;
-            LevelLabel.TranslationX = (GameArea.Width / 2) - 100;
-            LevelLabel.TranslationY = GameArea.Height / 2;
-            GameOverLabel.TranslationX = (GameArea.Width / 2) - 100;
-            GameOverLabel.TranslationY = GameArea.Height / 2;
-
+            PauseGameLabel.TranslationX = (GameArea.Width / 2) - 200;
+            PauseGameLabel.TranslationY = GameArea.Height / 2 - 100;
+            LevelLabel.TranslationX = (GameArea.Width / 2) - 200;
+            LevelLabel.TranslationY = GameArea.Height / 2 - 100;
+            GameOverLabel.TranslationX = (GameArea.Width / 2) - 200;
+            GameOverLabel.TranslationY = GameArea.Height / 2 - 100;
+            PowerUpLabel.TranslationX = (GameArea.Width / 2) - 200;
+            PowerUpLabel.TranslationY = GameArea.Height / 2 - 100;
         }
 
         private async void InitializeAudio() {
@@ -503,6 +521,32 @@ namespace Hatton_Naoise_Breakout
             _audioplayer2?.Dispose();
             _audioplayer2 = _audioManager2.CreatePlayer(
                 await FileSystem.OpenAppPackageFileAsync("sound_two.mp3"));
+        }
+
+        private void doublePaddleSize() {
+            _paddleWidth *= 2;
+            AbsoluteLayout.SetLayoutBounds(Paddle,
+                new Rect(
+                    Paddle.X,
+                    Paddle.Y,
+                    _paddleWidth,
+                    _paddleHeight)
+                );
+            Paddle_IMG.WidthRequest = _paddleWidth;
+            Paddle.WidthRequest = _paddleWidth;
+        }
+
+        private void resetPaddleSize() {
+            _paddleWidth = 100;
+            AbsoluteLayout.SetLayoutBounds(Paddle,
+                new Rect(
+                    Paddle.X,
+                    Paddle.Y,
+                    _paddleWidth,
+                    _paddleHeight)
+                );
+            Paddle_IMG.WidthRequest = _paddleWidth;
+            Paddle.WidthRequest = _paddleWidth;
         }
     }
 }
