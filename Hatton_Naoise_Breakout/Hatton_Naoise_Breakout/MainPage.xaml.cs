@@ -101,22 +101,26 @@ namespace Hatton_Naoise_Breakout
         private void RightButton_Pressed(object sender, EventArgs e)
         {
             _paddleDirection = 1;
+            RightButton.ScaleToAsync(0.97, 100);
         }
 
-        private async void LeftButton_Pressed(object sender, EventArgs e)
+        private void LeftButton_Pressed(object sender, EventArgs e)
         {
             _paddleDirection = -1;
+            LeftButton.ScaleToAsync(0.97, 100);
         }
 
         
         private void RightButton_Released(object sender, EventArgs e)
         {
             StopPaddle();
+            RightButton.ScaleToAsync(1, 100);
         }
 
         private void LeftButton_Released(object sender, EventArgs e)
         {
             StopPaddle();
+            LeftButton.ScaleToAsync(1, 100);
         }
 
         //Restricts the paddle in the game area and moves it along the x axis positivley or negatively depending on _paddleDirection
@@ -317,7 +321,12 @@ namespace Hatton_Naoise_Breakout
                     
                 }
                 //Removes hit brick from view and list of Brick objects
-                GameArea.Children.Remove(_bricks[i].View);
+                try {
+                    GameArea.Children.Remove(_bricks[i].View);
+                }
+                catch (Exception e) {
+                    continue;
+                }
                 _bricks.RemoveAt(i);
                 await ShowBallImpactAsync();
                 OnBrickDestroyed();
@@ -342,9 +351,11 @@ namespace Hatton_Naoise_Breakout
         //Increments score and adds to the speed and combo
         private void OnBrickDestroyed() {
             _score++;
-            _ballSpeed++;
-            _paddleSpeed++;
             _combo++;
+            if (_ballSpeed < 22) {
+                _ballSpeed++;
+                _paddleSpeed++;
+            }
             ScoreLabel.Text = $"Score: {_score}";
             if (_score > _highScore) {
                 _highScore = _score;
@@ -386,6 +397,8 @@ namespace Hatton_Naoise_Breakout
             }
             level++;
             _timeLeft += 15;
+            _lives++;
+            LivesLabel.Text = $"Lives: {_lives}";
             BrickSpawner.SpawnBricks(level, PreferencesSaver.LoadSettings().Difficulty);
             LevelLabel.Source = _levels[level-1];
             ResetBall();
