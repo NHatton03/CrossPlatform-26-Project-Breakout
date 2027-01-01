@@ -15,7 +15,9 @@ namespace Hatton_Naoise_Breakout
             [DifficultySetting.HARD] = 12
         };
         
-        
+        /*Iterates through rows and columns based on level and difficulty and spawns a rect and view in each space before adding a new brick
+         * object with those parameters to the list of Bricks provided in the constructor */
+          
         public void SpawnBricks(int level, DifficultySetting difficulty)
         {
             ClearBricks();
@@ -37,6 +39,7 @@ namespace Hatton_Naoise_Breakout
                 }
             }
         }
+        //Removes every brick in the layout and empties the list
         private void ClearBricks()
         {
             foreach (Brick b in bricks)

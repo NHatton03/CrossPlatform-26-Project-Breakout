@@ -52,6 +52,7 @@ public partial class SettingsPage : ContentPage
         {
             FileResult? picked = await FilePicker.Default.PickAsync(new PickOptions
             {
+                //Using .Images so the user can only pick out image files
                 FileTypes = FilePickerFileType.Images
             });
             if (picked == null)
@@ -80,6 +81,7 @@ public partial class SettingsPage : ContentPage
 
     private async void BgOne_Button_Pressed(object sender, EventArgs e)
     {
+        //Getting the file name from the command parameter in the button in the xaml page
         string file = (string)((ImageButton)sender).CommandParameter;
 
         UpdateBackground(file);
@@ -125,7 +127,7 @@ public partial class SettingsPage : ContentPage
         UpdatePaddle("paddle_default.png");
         Preview.Source = ImageSource.FromFile("paddle_default.png");
     }
-
+    //Using json serialization to load the previous settings into a settings object, update the value then re-serializing it
     private void Updatedifficulty(DifficultySetting difficulty) {
         Settings settings = PreferencesSettingsSaveLoader.LoadSettings();
         settings.Difficulty = difficulty;

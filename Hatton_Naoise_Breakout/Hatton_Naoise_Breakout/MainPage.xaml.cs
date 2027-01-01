@@ -23,7 +23,7 @@ namespace Hatton_Naoise_Breakout
         private int _highScore = 0;
         private int _lives = 5;
         private int _timeLeft = 60;
-        private readonly PreferencesSettingsSaveLoader PreferencesSaver;
+        private PreferencesSettingsSaveLoader PreferencesSaver;
 
         //The maximum angle the ball can be when it leaves the paddle (60 degrees)
         private const double MaxBounceAngle = Math.PI / 3;
@@ -34,12 +34,13 @@ namespace Hatton_Naoise_Breakout
         private readonly List<Brick> _bricks = new();
         private BrickSpawner BrickSpawner;
         int level = 1;
-        int _combo = 5;
+        int _combo = 0;
         private readonly IAudioManager _audioManager;
         private IAudioPlayer? _audioplayer;
         private readonly IAudioManager _audioManager2;
         private IAudioPlayer? _audioplayer2;
         private string[] _levels = { "level_one.png", "level_two.png", "level_three.png", "level_four.png", "level_five.png" };
+        // -1 so resetPaddleSize() is not always being called every second powerup is inactive
         private int _powerUpTimeLeft = -1;
         public MainPage()
         {
@@ -84,7 +85,7 @@ namespace Hatton_Naoise_Breakout
             StartGame();
         }
 
- 
+
         private void OnGameTimerTick(object? sender, EventArgs e)
         {
             MovePaddle();
@@ -119,6 +120,7 @@ namespace Hatton_Naoise_Breakout
         }
 
         //Restricts the paddle in the game area and moves it along the x axis positivley or negatively depending on _paddleDirection
+        //Builds a new Rect at the new position of Paddle every call
         private void MovePaddle() {
             Rect bounds = AbsoluteLayout.GetLayoutBounds(Paddle);
             double desiredPosition = bounds.X + _paddleDirection * _paddleSpeed;
@@ -137,6 +139,7 @@ namespace Hatton_Naoise_Breakout
             _paddleDirection = 0;
         }
 
+        //Sets up the ball/paddle/audioplayers, spawns bricks and starts the game timers
         private async void StartGame() {
             _highScore = PreferencesSaver.LoadHighScore();
             HighScoreLabel.Text = $"Best: {_highScore}";
@@ -153,6 +156,7 @@ namespace Hatton_Naoise_Breakout
             
         }
 
+        //Gets the x/y coordinates of the reset position and sets a new rect for Paddle at those coordinates
         private void ResetPaddle() {
             
             double x = GameArea.Width / 2 - _paddleWidth / 2;
@@ -229,7 +233,7 @@ namespace Hatton_Naoise_Breakout
                 await ShowBallImpactAsync();
                 
             }
-            //Checking if the ball has passed the paddle and hit the floor and calling the "Game over/lose life funtion"(unimplemented at the moment)
+            //Checking if the ball has passed the paddle and hit the floor and calling OnBallLost() and ResetBall();
             if (Ball.TranslationY >= UpperBallBound) {
                 _audioplayer2?.Stop();
                 _audioplayer2?.Play();
@@ -257,7 +261,7 @@ namespace Hatton_Naoise_Breakout
             double ballCentre = ball.X + ball.Width / 2;
             double paddleCentre = paddle.X + paddle.Width / 2;
             //Checking to if the ball hit the left, centre or right hand side of the paddle
-            //dividing the difference in position of the ball and paddle centres by the centre of the paddle width puting the hit somewhere in the range from -1(left) to 1(right)
+            //dividing the difference in position of the ball and paddle centres by the middle of the paddle width puting the hit somewhere in the range from -1(left) to 1(right)
             double hitPos = (ballCentre - paddleCentre) / (paddle.Width / 2);
             double hit = Math.Clamp(hitPos, -1, 1);
             //Getting an angle from 60 to -60 to move the ball in based on the direction of the hit
@@ -304,7 +308,7 @@ namespace Hatton_Naoise_Breakout
                     ComboLabel.Opacity = 1;
                     ComboLabel.FadeToAsync(0,200);
                 }
-
+                
                 if (_combo % 5 == 0 && _combo != 0 && _paddleWidth < 300) {
                     _powerUpTimeLeft = 10;
                     doublePaddleSize();
@@ -322,7 +326,7 @@ namespace Hatton_Naoise_Breakout
             }
         }
 
-
+        //Decrements lives and resets all the speed and combo build up
         private void OnBallLost() {
             _lives--;
             _ballSpeed = 10;
@@ -335,7 +339,7 @@ namespace Hatton_Naoise_Breakout
                 GameOver();
             }
         }
-
+        //Increments score and adds to the speed and combo
         private void OnBrickDestroyed() {
             _score++;
             _ballSpeed++;
@@ -373,7 +377,7 @@ namespace Hatton_Naoise_Breakout
             PreferencesSaver.SaveHighScore(_highScore);
             _gamePlaying = false;
         }
-
+        //Resets all the game assets and respawns the bricks and increments the level label
         private async void LevelUp() {
             if (level >= 5) {
                 StopGame();
@@ -413,14 +417,14 @@ namespace Hatton_Naoise_Breakout
 
             GameArea.Add(impact);
 
-            // Animating the impact
+            //Animating the impact
             await Task.WhenAll(
                 impact.ScaleXToAsync(1.1, 300, Easing.CubicOut),
                 impact.ScaleYToAsync(1.3, 300, Easing.CubicOut),
                 impact.FadeToAsync(0, 400, Easing.CubicOut)
             );
 
-            // Removing the temporary boxview
+            //Removing the temporary border
             GameArea.Remove(impact);
         }
 
@@ -447,14 +451,14 @@ namespace Hatton_Naoise_Breakout
 
             GameArea.Add(impact);
 
-            // Animating the impact
+            //Animating the impact
             await Task.WhenAll(
                 impact.ScaleXToAsync(1.05, 300, Easing.CubicOut),
                 impact.ScaleYToAsync(1.05, 300, Easing.CubicOut),
                 impact.FadeToAsync(0, 200, Easing.CubicOut)
             );
 
-            // Removing the temporary boxview
+            //Removing the temporary border
             GameArea.Remove(impact);
         }
 
@@ -484,7 +488,7 @@ namespace Hatton_Naoise_Breakout
             _gameClock?.Start();
             _gameTimer?.Start();
         }
-
+        //Checks the different endgame conditions and displays the appropriate label before going back to the main menu
         private async void GameOver() {
             if (_lives <= 0) {
                 GameOverLabel.Source = "lives.png";
@@ -501,7 +505,7 @@ namespace Hatton_Naoise_Breakout
         private void SetUpLabels(object? sender, EventArgs e) {
             SetUpLabels();
         }
-
+        //Poaitions the labels in the centre of the screen relative to the current window size
         private void SetUpLabels()
         {
             PauseGameLabel.TranslationX = (GameArea.Width / 2) - 200;
@@ -513,7 +517,7 @@ namespace Hatton_Naoise_Breakout
             PowerUpLabel.TranslationX = (GameArea.Width / 2) - 200;
             PowerUpLabel.TranslationY = GameArea.Height / 2 - 100;
         }
-
+        //Points the audioplayers towards the sound files
         private async void InitializeAudio() {
             _audioplayer?.Dispose();
             _audioplayer = _audioManager.CreatePlayer(
@@ -522,7 +526,7 @@ namespace Hatton_Naoise_Breakout
             _audioplayer2 = _audioManager2.CreatePlayer(
                 await FileSystem.OpenAppPackageFileAsync("sound_two.mp3"));
         }
-
+        //Methods that double and reset the _paddleWidth value before making a new rect using the new values
         private void doublePaddleSize() {
             _paddleWidth *= 2;
             AbsoluteLayout.SetLayoutBounds(Paddle,
